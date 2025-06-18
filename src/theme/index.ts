@@ -1,4 +1,42 @@
-import { createTheme } from '@mui/material/styles';
+import { createTheme, Theme } from '@mui/material/styles';
+
+// Extend the theme palette to include custom login colors
+declare module '@mui/material/styles' {
+  interface Palette {
+    login: {
+      background: string;
+      backgroundSecondary: string;
+      headerGradient: string;
+      headerGradientSecondary: string;
+      cardBackground: string;
+      cardBorder: string;
+      textPrimary: string;
+      textSecondary: string;
+      iconColor: string;
+      buttonGradient: string;
+      buttonGradientSecondary: string;
+      buttonHoverGradient: string;
+      buttonHoverGradientSecondary: string;
+    };
+  }
+  interface PaletteOptions {
+    login?: {
+      background: string;
+      backgroundSecondary: string;
+      headerGradient: string;
+      headerGradientSecondary: string;
+      cardBackground: string;
+      cardBorder: string;
+      textPrimary: string;
+      textSecondary: string;
+      iconColor: string;
+      buttonGradient: string;
+      buttonGradientSecondary: string;
+      buttonHoverGradient: string;
+      buttonHoverGradientSecondary: string;
+    };
+  }
+}
 
 const theme = createTheme({
   components: {
@@ -98,6 +136,22 @@ const theme = createTheme({
     background: {
       default: '#f5f5f5',
       paper: '#ffffff',
+    },
+    // Custom colors for login page
+    login: {
+      background: '#f6f9fc',
+      backgroundSecondary: '#eef2f7',
+      headerGradient: '#1a237e',
+      headerGradientSecondary: '#283593',
+      cardBackground: 'rgba(255, 255, 255, 0.95)',
+      cardBorder: 'rgba(255, 255, 255, 0.2)',
+      textPrimary: '#1a237e',
+      textSecondary: '#666',
+      iconColor: '#1a237e',
+      buttonGradient: '#1a237e',
+      buttonGradientSecondary: '#283593',
+      buttonHoverGradient: '#283593',
+      buttonHoverGradientSecondary: '#1a237e',
     },
   },
   shape: {
