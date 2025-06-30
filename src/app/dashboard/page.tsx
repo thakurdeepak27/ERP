@@ -38,23 +38,9 @@ export default function DashboardPage() {
      
           <Grid container spacing={{ xs: 2, sm: 3, md: 4 }} justifyContent="center">
             {features.map((feature) => {
-              // Define gradients for each feature
-              const gradients = {
-                gradientBlue: 'linear-gradient(135deg, #1976d2 0%, #42a5f5 100%)',
-                gradientGreen: 'linear-gradient(135deg, #2e7d32 0%, #4caf50 100%)',
-                gradientOrange: 'linear-gradient(135deg, #f57c00 0%, #ff9800 100%)',
-                gradientPurple: 'linear-gradient(135deg, #7b1fa2 0%, #9c27b0 100%)'
-              };
-              
-              const colors = {
-                blue: '#1976d2',
-                green: '#2e7d32',
-                orange: '#f57c00',
-                purple: '#7b1fa2'
-              };
-              
-              const gradient = gradients[feature.gradient as keyof typeof gradients];
-              const color = colors[feature.color as keyof typeof colors];
+              // Use global colors and gradients from theme
+              const gradient = theme.palette.global.gradients[feature.gradient.replace('gradient', '').toLowerCase() as keyof typeof theme.palette.global.gradients];
+              const color = theme.palette.global.colors[feature.color as keyof typeof theme.palette.global.colors];
               
               return (
                 <Grid item xs={12} sm={6} md={6} key={feature.title}>

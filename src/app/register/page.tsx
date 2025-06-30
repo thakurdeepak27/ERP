@@ -72,7 +72,7 @@ export default function RegisterPage() {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: `linear-gradient(135deg, ${theme.palette.login.background} 0%, ${theme.palette.login.backgroundSecondary} 100%)`,
+        background: `linear-gradient(135deg, ${theme.palette.global.colors.background.primary} 0%, ${theme.palette.global.colors.background.secondary} 100%)`,
         py: 4,
         position: 'relative',
         '&::before': {
@@ -82,7 +82,7 @@ export default function RegisterPage() {
           left: 0,
           right: 0,
           height: '40vh',
-          background: `linear-gradient(45deg, ${theme.palette.login.headerGradient} 0%, ${theme.palette.login.headerGradientSecondary} 100%)`,
+          background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
           clipPath: 'polygon(0 0, 100% 0, 100% 85%, 0 100%)',
           zIndex: 0
         }
@@ -94,10 +94,10 @@ export default function RegisterPage() {
           sx={{ 
             p: { xs: 3, md: 5 },
             borderRadius: theme.shape.borderRadius,
-            background: theme.palette.login.cardBackground,
+            background: theme.palette.global.colors.background.paper,
             backdropFilter: 'blur(10px)',
             boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
-            border: `1px solid ${theme.palette.login.cardBorder}`
+            border: `1px solid ${theme.palette.global.colors.border.light}`
           }}
         >
           <Box sx={{ textAlign: 'center', mb: 4 }}>
@@ -106,7 +106,7 @@ export default function RegisterPage() {
               component="h1" 
               sx={{ 
                 mb: 1,
-                color: theme.palette.login.textPrimary,
+                color: theme.palette.global.colors.text.primary,
                 fontWeight: 'bold',
                 fontSize: { xs: '1.75rem', md: '2.125rem' }
               }}
@@ -117,7 +117,7 @@ export default function RegisterPage() {
             <Typography 
               variant="body1" 
               sx={{ 
-                color: theme.palette.login.textSecondary,
+                color: theme.palette.global.colors.text.secondary,
                 maxWidth: '600px',
                 mx: 'auto',
                 lineHeight: 1.6
@@ -140,7 +140,7 @@ export default function RegisterPage() {
                 variant="h6" 
                 sx={{ 
                   mb: 2,
-                  color: theme.palette.login.textPrimary,
+                  color: theme.palette.global.colors.text.primary,
                   fontWeight: 'medium',
                   display: 'flex',
                   alignItems: 'center',
@@ -162,7 +162,7 @@ export default function RegisterPage() {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Person sx={{ color: theme.palette.login.iconColor }} />
+                      <Person sx={{ color: theme.palette.global.colors.icon.primary }} />
                     </InputAdornment>
                   ),
                 }}
@@ -171,10 +171,10 @@ export default function RegisterPage() {
                   '& .MuiOutlinedInput-root': {
                     borderRadius: theme.shape.borderRadius,
                     '&:hover fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                       borderWidth: 2
                     }
                   },
@@ -194,7 +194,7 @@ export default function RegisterPage() {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Email sx={{ color: theme.palette.login.iconColor }} />
+                      <Email sx={{ color: theme.palette.global.colors.icon.primary }} />
                     </InputAdornment>
                   ),
                 }}
@@ -203,10 +203,10 @@ export default function RegisterPage() {
                   '& .MuiOutlinedInput-root': {
                     borderRadius: theme.shape.borderRadius,
                     '&:hover fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                       borderWidth: 2
                     }
                   },
@@ -228,10 +228,10 @@ export default function RegisterPage() {
                   '& .MuiOutlinedInput-root': {
                     borderRadius: theme.shape.borderRadius,
                     '&:hover fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                       borderWidth: 2
                     }
                   },
@@ -239,7 +239,7 @@ export default function RegisterPage() {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Lock sx={{ color: theme.palette.login.iconColor }} />
+                      <Lock sx={{ color: theme.palette.global.colors.icon.primary }} />
                     </InputAdornment>
                   ),
                   endAdornment: (
@@ -249,7 +249,7 @@ export default function RegisterPage() {
                         edge="end"
                         disabled={isLoading}
                       >
-                        {!showPassword ? <VisibilityOff /> : <Visibility />}
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
                       </IconButton>
                     </InputAdornment>
                   ),
@@ -267,14 +267,13 @@ export default function RegisterPage() {
                 helperText={errors.confirmPassword}
                 disabled={isLoading}
                 sx={{ 
-                  mb: 2,
                   '& .MuiOutlinedInput-root': {
                     borderRadius: theme.shape.borderRadius,
                     '&:hover fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                       borderWidth: 2
                     }
                   },
@@ -282,7 +281,7 @@ export default function RegisterPage() {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Lock sx={{ color: theme.palette.login.iconColor }} />
+                      <Lock sx={{ color: theme.palette.global.colors.icon.primary }} />
                     </InputAdornment>
                   ),
                   endAdornment: (
@@ -292,7 +291,7 @@ export default function RegisterPage() {
                         edge="end"
                         disabled={isLoading}
                       >
-                        {!showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                        {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
                       </IconButton>
                     </InputAdornment>
                   ),
@@ -306,7 +305,7 @@ export default function RegisterPage() {
                 variant="h6" 
                 sx={{ 
                   mb: 2,
-                  color: theme.palette.login.textPrimary,
+                  color: theme.palette.global.colors.text.primary,
                   fontWeight: 'medium',
                   display: 'flex',
                   alignItems: 'center',
@@ -328,7 +327,7 @@ export default function RegisterPage() {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Business sx={{ color: theme.palette.login.iconColor }} />
+                      <Business sx={{ color: theme.palette.global.colors.icon.primary }} />
                     </InputAdornment>
                   ),
                 }}
@@ -337,10 +336,10 @@ export default function RegisterPage() {
                   '& .MuiOutlinedInput-root': {
                     borderRadius: theme.shape.borderRadius,
                     '&:hover fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                       borderWidth: 2
                     }
                   },
@@ -350,9 +349,9 @@ export default function RegisterPage() {
               <TextField 
                 label="Organization Address" 
                 variant="outlined" 
-                fullWidth
                 multiline
                 rows={3}
+                fullWidth
                 value={formData.organizationAddress}
                 onChange={(e) => handleInputChange('organizationAddress', e.target.value)}
                 error={!!errors.organizationAddress}
@@ -361,7 +360,7 @@ export default function RegisterPage() {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <LocationOn sx={{ color: theme.palette.login.iconColor }} />
+                      <LocationOn sx={{ color: theme.palette.global.colors.icon.primary }} />
                     </InputAdornment>
                   ),
                 }}
@@ -370,10 +369,10 @@ export default function RegisterPage() {
                   '& .MuiOutlinedInput-root': {
                     borderRadius: theme.shape.borderRadius,
                     '&:hover fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.login.iconColor,
+                      borderColor: theme.palette.global.colors.icon.primary,
                       borderWidth: 2
                     }
                   },
@@ -389,9 +388,9 @@ export default function RegisterPage() {
               sx={{ 
                 mb: 3,
                 py: 1.5,
-                background: `linear-gradient(45deg, ${theme.palette.login.buttonGradient} 0%, ${theme.palette.login.buttonGradientSecondary} 100%)`,
+                background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
                 '&:hover': {
-                  background: `linear-gradient(45deg, ${theme.palette.login.buttonHoverGradient} 0%, ${theme.palette.login.buttonHoverGradientSecondary} 100%)`,
+                  background: `linear-gradient(45deg, ${theme.palette.global.colors.button.hoverGradient} 0%, ${theme.palette.global.colors.button.hoverGradientSecondary} 100%)`,
                   transform: 'translateY(-1px)',
                   boxShadow: '0 6px 20px rgba(26, 35, 126, 0.4)',
                 },
@@ -412,12 +411,12 @@ export default function RegisterPage() {
             </Button>
 
             <Box sx={{ textAlign: 'center' }}>
-              <Typography variant="body2" sx={{ color: theme.palette.login.textSecondary, mb: 1 }}>
+              <Typography variant="body2" sx={{ color: theme.palette.global.colors.text.secondary, mb: 1 }}>
                 Already have an account?{' '}
                 <Link 
                   href="/login" 
                   sx={{ 
-                    color: theme.palette.login.textPrimary,
+                    color: theme.palette.global.colors.text.primary,
                     textDecoration: 'none',
                     fontWeight: 'medium',
                     '&:hover': {
