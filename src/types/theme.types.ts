@@ -1,6 +1,4 @@
 import '@mui/material/styles';
-
-// Extend the theme palette with global color system
 declare module '@mui/material/styles' {
   interface Palette {
     global: {

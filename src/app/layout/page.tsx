@@ -1,19 +1,12 @@
-import { AppBar, Button, Typography, Box, Toolbar, useTheme, useMediaQuery } from "@mui/material";
-import { Dashboard as DashboardIcon } from "@mui/icons-material";
-import { People as PeopleIcon } from "@mui/icons-material";
-import { Logout as LogoutIcon } from "@mui/icons-material";
+import { AppBar, Button, Typography, Box, Toolbar } from "@mui/material";
+import { Dashboard as DashboardIcon, Logout as LogoutIcon, People as PeopleIcon } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 
 export default function Layout() {
     const router = useRouter();
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
-    const handleLogout = () => {
-        // Clear authentication cookie
-        document.cookie = 'auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Strict';
-        // Navigate to login page
+    const handleLogout = () => {      
+        document.cookie = 'auth-token=; path=/; max-age=0; SameSite=Strict';        
         router.push('/login');
     };
 
@@ -24,15 +17,15 @@ export default function Layout() {
                     minHeight: { xs: 56, sm: 64 }, 
                     px: { xs: 2, sm: 3, md: 4 } 
                 }}>
-                    {/* Left: Logo and Title */}
+    
                     <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
-                        <Image 
+                        {/* <Image 
                             src="/company-logo.png" 
                             alt="Logo" 
                             width={isMobile ? 24 : 28} 
                             height={isMobile ? 24 : 28} 
                             style={{ marginRight: isMobile ? 6 : 8 }} 
-                        />
+                        /> */}
                         <Typography
                             variant="h6"
                             sx={{ 
@@ -48,8 +41,7 @@ export default function Layout() {
                         >
                             ERP Portal
                         </Typography>
-                        
-                        {/* Navigation Buttons - Hide on mobile */}
+                    
                         <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1 }}>
                             <Button
                                 startIcon={<DashboardIcon />}
@@ -84,7 +76,6 @@ export default function Layout() {
                         </Box>
                     </Box>
                     
-                    {/* Right: Logout */}
                     <Button
                         startIcon={<LogoutIcon />}
                         onClick={handleLogout}

@@ -66,4 +66,28 @@ export interface ApiError {
   success: false;
   message: string;
   errors?: AuthError;
+}
+
+// Service Response Types
+export interface AuthServiceResponse {
+  success: boolean;
+  message: string;
+  data?: any;
+}
+
+// Request Types for API calls
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  orgName: string;
+  address: string;
+  user: {
+    name: string;
+    email: string;
+    password: string;
+    confirmPassword?: string;
+  };
 } 

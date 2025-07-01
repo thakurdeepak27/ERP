@@ -3,10 +3,8 @@ import type { NextRequest } from 'next/server';
 
 // Define which routes should be protected
 const protectedRoutes = ['/dashboard', '/profile', '/admin'];
-const authRoutes = ['/login', '/register', '/landingPage', '/'];
 
-export function middleware(request: NextRequest) { 
-  console.log('middleware');
+  export function middleware(request: NextRequest) { 
   const path = request.nextUrl.pathname;
   const token = request.cookies.get('auth-token')?.value;
   
@@ -14,12 +12,10 @@ export function middleware(request: NextRequest) {
   if (protectedRoutes.some(route => path.startsWith(route)) && !token) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
-
   // If user has token and tries to access login or register pages, redirect to dashboard
   if (token === 'dummy-token' && (path === '/login' || path === '/register' || path === '/landingPage' || path === '/')) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
-
   return NextResponse.next();
 }
 

@@ -1,11 +1,13 @@
 'use client';
 
-import { Box, Button, TextField, Typography, Container, Paper, InputAdornment, IconButton, Link, Alert, useTheme } from "@mui/material";
-import { Visibility, VisibilityOff, Business, Person, Email, Lock, LocationOn } from '@mui/icons-material';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Box, Button, Typography, Container, Paper, Link, Alert, useTheme } from "@mui/material";
+import { Business, Person, Email, Lock, LocationOn } from '@mui/icons-material';
+import { validateRegistrationForm, validateRegistrationField, sanitizeInput, encryptPassword } from '@/utils';
 import { RegisterFormData, AuthError } from '@/types/auth.types';
-import { validateRegistrationForm, validateRegistrationField, sanitizeInput } from '@/utils/auth-validations';
+import { useRouter } from 'next/navigation';
+import { authService } from "@/services/auth";
+import { useState, useCallback } from 'react';
+import { BaseTextField, PasswordField, FormSection } from '@/components/forms';
 
 export default function RegisterPage() {
   const theme = useTheme();
@@ -23,11 +25,10 @@ export default function RegisterPage() {
   });
   const [errors, setErrors] = useState<AuthError>({});
 
-  const handleInputChange = (field: keyof RegisterFormData, value: string) => {
+  const handleInputChange = useCallback((field: keyof RegisterFormData, value: string) => {
     const sanitizedValue = sanitizeInput(value);
     setFormData(prev => ({ ...prev, [field]: sanitizedValue }));
     
-    // Validate field in real-time
     const fieldError = validateRegistrationField(field, sanitizedValue, formData);
     
     if (fieldError) {
@@ -35,13 +36,12 @@ export default function RegisterPage() {
     } else {
       setErrors(prev => ({ ...prev, [field]: '' }));
     }
-  };
+  }, [formData]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     
-    // Validate complete form
     const validation = validateRegistrationForm(formData);
     
     if (!validation.isValid) {
@@ -51,17 +51,25 @@ export default function RegisterPage() {
     }
 
     try {
-      // Set auth cookie after successful registration
-      document.cookie = 'auth-token=dummy-token; path=/; max-age=3600; SameSite=Strict';
-      
-      // Redirect to dashboard after successful registration
-      navigate.push('/dashboard');
+      const encryptedPassword = encryptPassword(formData.password);
+      const encryptedConfirmPassword = encryptPassword(formData.confirmPassword);
+      const response = await authService.register({
+        ...formData,
+        password: encryptedPassword,
+        confirmPassword: encryptedConfirmPassword
+      });
+      if (response && response.token) {
+        document.cookie = `auth-token=${response.token}; path=/; max-age=3600; SameSite=Strict`;
+        navigate.push('/dashboard');
+      } else {
+        throw new Error('Registration failed: No token received');
+      }
     } catch (error) {
       setErrors({ general: 'Registration failed. Please try again.' });
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [formData, navigate]);
 
   return (
     <Box 
@@ -135,250 +143,71 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit}>
             {/* Admin Details Section */}
-            <Box sx={{ mb: 4 }}>
-              <Typography 
-                variant="h6" 
-                sx={{ 
-                  mb: 2,
-                  color: theme.palette.global.colors.text.primary,
-                  fontWeight: 'medium',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1
-                }}
-              >
-                <Person sx={{ fontSize: 20 }} /> Admin Details
-              </Typography>
-
-              <TextField 
-                label="Organization Admin Name" 
-                variant="outlined" 
-                fullWidth
+            <FormSection title="Admin Details" icon={<Person sx={{ fontSize: 20 }} />}>
+              <BaseTextField
+                label="Organization Admin Name"
                 value={formData.adminName}
-                onChange={(e) => handleInputChange('adminName', e.target.value)}
-                error={!!errors.adminName}
-                helperText={errors.adminName}
+                onChange={(value) => handleInputChange('adminName', value)}
+                error={errors.adminName}
                 disabled={isLoading}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Person sx={{ color: theme.palette.global.colors.icon.primary }} />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={{ 
-                  mb: 2,
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: theme.shape.borderRadius,
-                    '&:hover fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                      borderWidth: 2
-                    }
-                  },
-                }} 
+                icon={<Person sx={{ color: theme.palette.global.colors.icon.primary }} />}
               />
 
-              <TextField 
-                label="Organization Admin Email" 
-                variant="outlined" 
-                fullWidth
-                type="email"
+              <BaseTextField
+                label="Organization Admin Email"
                 value={formData.adminEmail}
-                onChange={(e) => handleInputChange('adminEmail', e.target.value)}
-                error={!!errors.adminEmail}
-                helperText={errors.adminEmail}
+                onChange={(value) => handleInputChange('adminEmail', value)}
+                error={errors.adminEmail}
                 disabled={isLoading}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Email sx={{ color: theme.palette.global.colors.icon.primary }} />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={{ 
-                  mb: 2,
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: theme.shape.borderRadius,
-                    '&:hover fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                      borderWidth: 2
-                    }
-                  },
-                }} 
+                type="email"
+                icon={<Email sx={{ color: theme.palette.global.colors.icon.primary }} />}
               />
 
-              <TextField 
-                label="Password" 
-                type={showPassword ? "text" : "password"}
-                variant="outlined" 
-                fullWidth
+              <PasswordField
+                label="Password"
                 value={formData.password}
-                onChange={(e) => handleInputChange('password', e.target.value)}
-                error={!!errors.password}
-                helperText={errors.password}
+                onChange={(value) => handleInputChange('password', value)}
+                error={errors.password}
                 disabled={isLoading}
-                sx={{ 
-                  mb: 2,
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: theme.shape.borderRadius,
-                    '&:hover fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                      borderWidth: 2
-                    }
-                  },
-                }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Lock sx={{ color: theme.palette.global.colors.icon.primary }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() => setShowPassword(!showPassword)}
-                        edge="end"
-                        disabled={isLoading}
-                      >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
+                icon={<Lock sx={{ color: theme.palette.global.colors.icon.primary }} />}
+                showPassword={showPassword}
+                onTogglePassword={() => setShowPassword(!showPassword)}
               />
 
-              <TextField 
-                label="Confirm Password" 
-                type={showConfirmPassword ? "text" : "password"}
-                variant="outlined" 
-                fullWidth
+              <PasswordField
+                label="Confirm Password"
                 value={formData.confirmPassword}
-                onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-                error={!!errors.confirmPassword}
-                helperText={errors.confirmPassword}
+                onChange={(value) => handleInputChange('confirmPassword', value)}
+                error={errors.confirmPassword}
                 disabled={isLoading}
-                sx={{ 
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: theme.shape.borderRadius,
-                    '&:hover fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                      borderWidth: 2
-                    }
-                  },
-                }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Lock sx={{ color: theme.palette.global.colors.icon.primary }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        edge="end"
-                        disabled={isLoading}
-                      >
-                        {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
+                icon={<Lock sx={{ color: theme.palette.global.colors.icon.primary }} />}
+                showPassword={showConfirmPassword}
+                onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)}
               />
-            </Box>
+            </FormSection>
 
             {/* Organization Details Section */}
-            <Box sx={{ mb: 4 }}>
-              <Typography 
-                variant="h6" 
-                sx={{ 
-                  mb: 2,
-                  color: theme.palette.global.colors.text.primary,
-                  fontWeight: 'medium',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1
-                }}
-              >
-                <Business sx={{ fontSize: 20 }} /> Organization Details
-              </Typography>
-
-              <TextField 
-                label="Organization Name" 
-                variant="outlined" 
-                fullWidth
+            <FormSection title="Organization Details" icon={<Business sx={{ fontSize: 20 }} />}>
+              <BaseTextField
+                label="Organization Name"
                 value={formData.organizationName}
-                onChange={(e) => handleInputChange('organizationName', e.target.value)}
-                error={!!errors.organizationName}
-                helperText={errors.organizationName}
+                onChange={(value) => handleInputChange('organizationName', value)}
+                error={errors.organizationName}
                 disabled={isLoading}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Business sx={{ color: theme.palette.global.colors.icon.primary }} />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={{ 
-                  mb: 2,
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: theme.shape.borderRadius,
-                    '&:hover fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                      borderWidth: 2
-                    }
-                  },
-                }} 
+                icon={<Business sx={{ color: theme.palette.global.colors.icon.primary }} />}
               />
 
-              <TextField 
-                label="Organization Address" 
-                variant="outlined" 
+              <BaseTextField
+                label="Organization Address"
+                value={formData.organizationAddress}
+                onChange={(value) => handleInputChange('organizationAddress', value)}
+                error={errors.organizationAddress}
+                disabled={isLoading}
                 multiline
                 rows={3}
-                fullWidth
-                value={formData.organizationAddress}
-                onChange={(e) => handleInputChange('organizationAddress', e.target.value)}
-                error={!!errors.organizationAddress}
-                helperText={errors.organizationAddress}
-                disabled={isLoading}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LocationOn sx={{ color: theme.palette.global.colors.icon.primary }} />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={{ 
-                  mb: 2,
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: theme.shape.borderRadius,
-                    '&:hover fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: theme.palette.global.colors.icon.primary,
-                      borderWidth: 2
-                    }
-                  },
-                }} 
+                icon={<LocationOn sx={{ color: theme.palette.global.colors.icon.primary }} />}
               />
-            </Box>
+            </FormSection>
 
             <Button 
               type="submit"

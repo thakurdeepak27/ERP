@@ -1,9 +1,6 @@
 import { LoginFormData, RegisterFormData, AuthError, ValidationResult } from '../types/auth.types';
 
-// Email validation regex
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Password validation regex patterns
 const PASSWORD_PATTERNS = {
   lowercase: /(?=.*[a-z])/,
   uppercase: /(?=.*[A-Z])/,
@@ -11,13 +8,9 @@ const PASSWORD_PATTERNS = {
   special: /(?=.*[!@#$%^&*])/
 };
 
-/**
- * Validates login form data
- */
 export const validateLoginForm = (formData: LoginFormData): ValidationResult => {
   const errors: AuthError = {};
 
-  // Email validation
   if (!formData.email) {
     errors.email = 'Email is required';
   } else if (!EMAIL_REGEX.test(formData.email)) {
@@ -26,7 +19,6 @@ export const validateLoginForm = (formData: LoginFormData): ValidationResult => 
     errors.email = 'Email address is too long';
   }
 
-  // Password validation
   if (!formData.password) {
     errors.password = 'Password is required';
   } else if (formData.password.length < 8) {
@@ -39,12 +31,10 @@ export const validateLoginForm = (formData: LoginFormData): ValidationResult => 
   };
 };
 
-/**
- * Validates individual field for registration form
- */
+
 export const validateRegistrationField = (
-  field: keyof RegisterFormData, 
-  value: string, 
+  field: keyof RegisterFormData,
+  value: string,
   formData?: RegisterFormData
 ): string | null => {
   switch (field) {
@@ -52,10 +42,10 @@ export const validateRegistrationField = (
       if (!value) {
         return 'Admin name is required';
       }
-      else if(value.length < 2) {
+      else if (value.length < 2) {
         return 'Admin name must be at least 2 characters';
       }
-      else if(!/^[a-z ,.'-]+$/i.test(value)) {
+      else if (!/^[a-z ,.'-]+$/i.test(value)) {
         return "Admin name can only contain letters ";
       }
       else if (value.length > 50) {
@@ -116,13 +106,10 @@ export const validateRegistrationField = (
   return null;
 };
 
-/**
- * Validates complete registration form
- */
+
 export const validateRegistrationForm = (formData: RegisterFormData): ValidationResult => {
   const errors: AuthError = {};
 
-  // Validate each field
   Object.keys(formData).forEach((field) => {
     const key = field as keyof RegisterFormData;
     const error = validateRegistrationField(key, formData[key], formData);
@@ -137,16 +124,12 @@ export const validateRegistrationForm = (formData: RegisterFormData): Validation
   };
 };
 
-/**
- * Validates email format
- */
+
 export const isValidEmail = (email: string): boolean => {
   return EMAIL_REGEX.test(email);
 };
 
-/**
- * Validates password strength
- */
+
 export const getPasswordStrength = (password: string): {
   score: number;
   feedback: string[];
@@ -172,16 +155,12 @@ export const getPasswordStrength = (password: string): {
   return { score, feedback };
 };
 
-/**
- * Sanitizes user input
- */
+
 export const sanitizeInput = (input: string): string => {
   return input.replace(/[<>]/g, '');
 };
 
-/**
- * Validates token format (basic check)
- */
+
 export const isValidToken = (token: string): boolean => {
   return Boolean(token && token.length > 0 && token !== 'undefined' && token !== 'null');
 }; 

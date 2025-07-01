@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LoginFormData, AuthError } from '@/types/auth.types';
 import { validateLoginForm, sanitizeInput } from '@/utils/auth-validations';
+import { authService } from "@/services/auth";
+import { encryptPassword } from "@/utils/encryption";
 
 export default function LoginPage() {
   const theme = useTheme();
@@ -21,8 +23,7 @@ export default function LoginPage() {
   const handleInputChange = (field: keyof LoginFormData, value: string) => {
     const sanitizedValue = sanitizeInput(value);
     setFormData(prev => ({ ...prev, [field]: sanitizedValue }));
-    
-    // Clear error for this field when user starts typing
+
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
     }
@@ -31,10 +32,9 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Validate form
+
     const validation = validateLoginForm(formData);
-    
+
     if (!validation.isValid) {
       setErrors(validation.errors);
       setIsLoading(false);
@@ -42,11 +42,15 @@ export default function LoginPage() {
     }
 
     try {
-      // Set auth cookie for middleware protection
-      document.cookie = 'auth-token=dummy-token; path=/; max-age=3600; SameSite=Strict';
-      
-      // Redirect to dashboard after successful login
-      navigate.push('/dashboard');
+      const encryptedPassword = encryptPassword(formData.password);
+      const response = await authService.login({ ...formData, password: encryptedPassword });
+      if (response && response.token) {
+        document.cookie = `auth-token=${response.token}; path=/; max-age=3600; SameSite=Strict`;
+        navigate.push('/dashboard');
+      }
+      else {
+        throw new Error('Login failed: No token received');
+      }
     } catch (error) {
       setErrors({ general: 'Login failed. Please try again.' });
     } finally {
@@ -57,8 +61,8 @@ export default function LoginPage() {
   const hasErrors = Object.keys(errors).length > 0;
 
   return (
-    <Box 
-      sx={{ 
+    <Box
+      sx={{
         minHeight: '100vh',
         width: '100%',
         display: 'flex',
@@ -82,9 +86,9 @@ export default function LoginPage() {
       }}
     >
       <Container maxWidth="sm" sx={{ position: 'relative', zIndex: 1 }}>
-        <Paper 
+        <Paper
           elevation={4}
-          sx={{ 
+          sx={{
             p: { xs: 3, md: 5 },
             borderRadius: theme.shape.borderRadius,
             background: theme.palette.global.colors.background.paper,
@@ -94,10 +98,10 @@ export default function LoginPage() {
           }}
         >
           <Box sx={{ textAlign: 'center', mb: 4 }}>
-            <Typography 
-              variant="h4" 
-              component="h1" 
-              sx={{ 
+            <Typography
+              variant="h4"
+              component="h1"
+              sx={{
                 mb: 1,
                 color: theme.palette.global.colors.text.primary,
                 fontWeight: 'bold',
@@ -106,10 +110,10 @@ export default function LoginPage() {
             >
               Welcome Back
             </Typography>
-            
-            <Typography 
-              variant="body1" 
-              sx={{ 
+
+            <Typography
+              variant="body1"
+              sx={{
                 color: theme.palette.global.colors.text.secondary,
                 maxWidth: '600px',
                 mx: 'auto',
@@ -127,10 +131,10 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit}>
-            <TextField 
-              label="Email Address" 
+            <TextField
+              label="Email Address"
               type="email"
-              variant="outlined" 
+              variant="outlined"
               fullWidth
               value={formData.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
@@ -144,7 +148,7 @@ export default function LoginPage() {
                   </InputAdornment>
                 ),
               }}
-              sx={{ 
+              sx={{
                 mb: 2,
                 '& .MuiOutlinedInput-root': {
                   borderRadius: theme.shape.borderRadius,
@@ -156,20 +160,20 @@ export default function LoginPage() {
                     borderWidth: 2
                   }
                 },
-              }} 
+              }}
             />
 
-            <TextField 
-              label="Password" 
+            <TextField
+              label="Password"
               type={showPassword ? "text" : "password"}
-              variant="outlined" 
+              variant="outlined"
               fullWidth
               value={formData.password}
               onChange={(e) => handleInputChange('password', e.target.value)}
               error={!!errors.password}
               helperText={errors.password}
               disabled={isLoading}
-              sx={{ 
+              sx={{
                 mb: 3,
                 '& .MuiOutlinedInput-root': {
                   borderRadius: theme.shape.borderRadius,
@@ -202,9 +206,9 @@ export default function LoginPage() {
               }}
             />
 
-            <Button 
+            <Button
               type="submit"
-              variant="contained" 
+              variant="contained"
               fullWidth
               disabled={isLoading || hasErrors}
               sx={{
@@ -223,9 +227,9 @@ export default function LoginPage() {
             <Box sx={{ mt: 3, textAlign: 'center' }}>
               <Typography variant="body2" sx={{ color: theme.palette.global.colors.text.secondary }}>
                 Don't have an account?{' '}
-                <Link 
-                  href="/register" 
-                  sx={{ 
+                <Link
+                  href="/register"
+                  sx={{
                     color: theme.palette.global.colors.text.primary,
                     fontWeight: 500,
                     textDecoration: 'none',
