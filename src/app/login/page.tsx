@@ -5,7 +5,7 @@ import { Visibility, VisibilityOff, Email, Lock } from '@mui/icons-material';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LoginFormData, AuthError } from '@/types/auth.types';
-import { validateLoginForm, sanitizeInput } from '@/utils/auth-validations';
+import { validateLoginForm, sanitizeInput } from '@/utils/authValidations';
 import { authService } from "@/services/auth";
 import { encryptPassword } from "@/utils/encryption";
 

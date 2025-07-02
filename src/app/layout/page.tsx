@@ -69,7 +69,7 @@ export default function Layout() {
                                     px: { sm: 1.5, md: 2 },
                                     py: { sm: 0.75, md: 1 }
                                 }}
-                                onClick={() => router.push('/dashboard/employee-management')}
+                                onClick={() => router.push('/dashboard/employeeManagement')}
                             >
                                 Employee Management
                             </Button>

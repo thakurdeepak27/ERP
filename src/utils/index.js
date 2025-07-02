@@ -1,3 +1,3 @@
-export * from './auth-validations';
+export * from './authValidations';
 export * from './encryption';
 export * from './constants';

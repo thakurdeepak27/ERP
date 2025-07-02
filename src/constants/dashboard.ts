@@ -9,7 +9,7 @@ export const features: Feature[] = [
     title: 'Employee Management',
     description: 'Manage employee accounts, roles, and permissions',
     icon: PeopleIcon,
-    path: '/dashboard/employee-management/',
+    path: '/dashboard/employeeManagement/',
     color: 'blue',
     gradient: 'gradientBlue',
   },

@@ -1,12 +1,6 @@
 import { LoginFormData, RegisterFormData, AuthError, ValidationResult } from '../types/auth.types';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PASSWORD_PATTERNS = {
-  lowercase: /(?=.*[a-z])/,
-  uppercase: /(?=.*[A-Z])/,
-  number: /(?=.*\d)/,
-  special: /(?=.*[!@#$%^&*])/
-};
 
 export const validateLoginForm = (formData: LoginFormData): ValidationResult => {
   const errors: AuthError = {};
@@ -125,42 +119,6 @@ export const validateRegistrationForm = (formData: RegisterFormData): Validation
 };
 
 
-export const isValidEmail = (email: string): boolean => {
-  return EMAIL_REGEX.test(email);
-};
-
-
-export const getPasswordStrength = (password: string): {
-  score: number;
-  feedback: string[];
-} => {
-  const feedback: string[] = [];
-  let score = 0;
-
-  if (password.length >= 8) score++;
-  else feedback.push('At least 8 characters');
-
-  if (PASSWORD_PATTERNS.lowercase.test(password)) score++;
-  else feedback.push('Include lowercase letter');
-
-  if (PASSWORD_PATTERNS.uppercase.test(password)) score++;
-  else feedback.push('Include uppercase letter');
-
-  if (PASSWORD_PATTERNS.number.test(password)) score++;
-  else feedback.push('Include number');
-
-  if (PASSWORD_PATTERNS.special.test(password)) score++;
-  else feedback.push('Include special character');
-
-  return { score, feedback };
-};
-
-
 export const sanitizeInput = (input: string): string => {
   return input.replace(/[<>]/g, '');
-};
-
-
-export const isValidToken = (token: string): boolean => {
-  return Boolean(token && token.length > 0 && token !== 'undefined' && token !== 'null');
 }; 
