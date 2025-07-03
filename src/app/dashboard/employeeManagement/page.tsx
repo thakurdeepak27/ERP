@@ -6,14 +6,6 @@ import {
   Container,
   Paper,
   Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  Button,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -30,17 +22,14 @@ import {
   SelectChangeEvent,
 } from '@mui/material';
 import {
-  Delete as DeleteIcon,
   Person as PersonIcon,
   Add as AddIcon,
 } from '@mui/icons-material';
-import Layout from '../../layout/page';
-
-const MOCK_EMPLOYEES = [
-  { id: 1, name: 'Alice Johnson', email: 'alice@company.com', role: 'Senior Developer' },
-  { id: 2, name: 'Bob Smith', email: 'bob@company.com', role: 'Product Manager' },
-  { id: 3, name: 'Charlie Lee', email: 'charlie@company.com', role: 'UX Designer' },
-];
+import DashboardLayout from '../../layout/page';
+import { useTheme } from '@mui/material/styles';
+import CustomButton from '../../../components/common/Button';
+import { CustomTable, TableColumn } from '../../../components/common/Table';
+import { Employee } from './types';
 
 const ROLES = [
   'Senior Developer',
@@ -56,12 +45,39 @@ const ROLES = [
 ];
 
 export default function EmployeeManagementPage() {
-  const [employees, setEmployees] = useState(MOCK_EMPLOYEES);
+  const theme = useTheme();
+  const [employees, setEmployees] = useState<Employee[]>([]);
   const [snackbar, setSnackbar] = useState('');
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [newEmployee, setNewEmployee] = useState({ name: '', email: '', password: '', role: '' });
 
-  const handleDelete = (emp: any) => {
+  const tableColumns: TableColumn<Employee>[] = [
+    {
+      key: 'name',
+      label: 'Name',
+    },
+    {
+      key: 'email',
+      label: 'Email',
+    },
+    {
+      key: 'role',
+      label: 'Role',
+      render: (value: string) => (
+        <Chip
+          label={value}
+          size="small"
+          sx={{
+            bgcolor: 'primary.light',
+            color: 'primary.contrastText',
+            fontWeight: 500
+          }}
+        />
+      ),
+    },
+  ];
+
+  const handleDelete = (emp: Employee) => {
     setEmployees((prev) => prev.filter((e) => e.id !== emp.id));
     setSnackbar('Employee deleted');
   };
@@ -107,9 +123,13 @@ export default function EmployeeManagementPage() {
 
   return (
     <>
-      <Layout />
+      <DashboardLayout />
       <Container maxWidth="lg" sx={{ py: 6 }}>
-        <Paper sx={{ p: 4, borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}>
+        <Paper sx={{ 
+          p: 4, 
+          borderRadius: 3, 
+          boxShadow: `0 4px 20px ${theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.1)'}` 
+        }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
             <PersonIcon sx={{ fontSize: 40, color: 'primary.main', mb: 2 }} />
             <Typography variant="h4" sx={{ fontWeight: 700, mb: 1, textAlign: 'center', color: 'text.primary' }}>
@@ -118,69 +138,28 @@ export default function EmployeeManagementPage() {
             <Typography variant="body1" sx={{ color: 'text.secondary', mb: 3, textAlign: 'center' }}>
               Manage your organization's workforce efficiently
             </Typography>
-            <Button
+            <CustomButton
+              variant="primary"
+              size="large"
               startIcon={<AddIcon />}
-              variant="contained"
               onClick={handleAddDialogOpen}
               sx={{
                 mb: 2,
                 px: 4,
                 py: 1.5,
                 borderRadius: 2,
-                textTransform: 'none',
-                fontWeight: 600,
                 fontSize: 16
               }}
             >
               Add Employee
-            </Button>
+            </CustomButton>
           </Box>
-          <TableContainer component={Paper} sx={{ borderRadius: 2, overflow: 'hidden' }}>
-            <Table>
-              <TableHead>
-                <TableRow sx={{ bgcolor: 'grey.50' }}>
-                  <TableCell sx={{ fontWeight: 600, fontSize: 15 }}>Name</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: 15 }}>Email</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: 15 }}>Role</TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 600, fontSize: 15 }}>Actions</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {employees.map((emp) => (
-                  <TableRow key={emp.id} hover sx={{ '&:hover': { bgcolor: 'grey.50' } }}>
-                    <TableCell sx={{ fontWeight: 500 }}>{emp.name}</TableCell>
-                    <TableCell sx={{ color: 'text.secondary' }}>{emp.email}</TableCell>
-                    <TableCell>
-                      <Chip
-                        label={emp.role}
-                        size="small"
-                        sx={{
-                          bgcolor: 'primary.light',
-                          color: 'primary.contrastText',
-                          fontWeight: 500
-                        }}
-                      />
-                    </TableCell>
-                    <TableCell align="right">
-                      <IconButton
-                        onClick={() => handleDelete(emp)}
-                        title="Delete"
-                        sx={{
-                          color: 'error.main',
-                          '&:hover': {
-                            bgcolor: 'error.light',
-                            color: 'error.contrastText'
-                          }
-                        }}
-                      >
-                        <DeleteIcon />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+          <CustomTable
+            data={employees}
+            columns={tableColumns}
+            onDelete={handleDelete}
+            emptyMessage="No employees found. Add your first employee to get started."
+          />
         </Paper>
 
         {/* Add Employee Dialog */}
@@ -241,28 +220,27 @@ export default function EmployeeManagementPage() {
             </Stack>
           </DialogContent>
           <DialogActions sx={{ p: 3, pt: 1 }}>
-            <Button
+            <CustomButton
+              variant="text"
               onClick={handleAddDialogClose}
               sx={{
-                textTransform: 'none',
                 px: 3,
                 py: 1
               }}
             >
               Cancel
-            </Button>
-            <Button
+            </CustomButton>
+            <CustomButton
+              variant="primary"
               onClick={handleAddEmployee}
-              variant="contained"
               sx={{
-                textTransform: 'none',
                 px: 3,
                 py: 1,
                 borderRadius: 2
               }}
             >
               Add Employee
-            </Button>
+            </CustomButton>
           </DialogActions>
         </Dialog>
 

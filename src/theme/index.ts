@@ -1,7 +1,7 @@
 import { createTheme, Theme } from '@mui/material/styles';
 import '@/types/theme.types';
 
-// Define color constants to avoid duplication
+
 const COLORS = {
   primary: {
     main: '#1976d2',
@@ -38,6 +38,60 @@ const COLORS = {
     light: '#03a9f4',
     dark: '#01579b',
     contrast: '#ffffff'
+  }
+} as const;
+
+const GLOBAL_COLORS = {
+
+  blue: '#1976d2',
+  green: '#2e7d32',
+  orange: '#f57c00',
+  purple: '#7b1fa2',
+
+  grey: {
+    50: '#fafafa',
+    100: '#f5f5f5',
+    200: '#eeeeee',
+    300: '#e0e0e0',
+    400: '#bdbdbd',
+    500: '#9e9e9e',
+    600: '#757575',
+    700: '#616161',
+    800: '#424242',
+    900: '#212121'
+  },
+
+  background: {
+    default: '#f5f5f5',
+    paper: '#ffffff',
+    primary: '#f6f9fc',
+    secondary: '#eef2f7'
+  },
+
+  text: {
+    primary: '#1a237e',
+    secondary: '#666666',
+    disabled: '#9e9e9e',
+    hint: '#757575'
+  },
+
+  icon: {
+    primary: '#1a237e',
+    secondary: '#666666',
+    disabled: '#9e9e9e'
+  },
+
+  button: {
+    gradient: '#1a237e',
+    gradientSecondary: '#283593',
+    hoverGradient: '#283593',
+    hoverGradientSecondary: '#1a237e'
+  },
+
+  border: {
+    light: 'rgba(255, 255, 255, 0.2)',
+    medium: '#e0e0e0',
+    dark: '#bdbdbd'
   }
 } as const;
 
@@ -126,7 +180,7 @@ const theme = createTheme({
     },
   },
   palette: {
-    // Use the constants to avoid duplication
+
     primary: COLORS.primary,
     secondary: COLORS.secondary,
     success: COLORS.success,
@@ -134,77 +188,28 @@ const theme = createTheme({
     error: COLORS.error,
     info: COLORS.info,
     background: {
-      default: '#f5f5f5',
-      paper: '#ffffff',
+      default: GLOBAL_COLORS.background.default,
+      paper: GLOBAL_COLORS.background.paper,
     },
-    // Global color system - accessible everywhere
+
     global: {
       colors: {
-        // Use the same constants for consistency
         primary: COLORS.primary,
         secondary: COLORS.secondary,
         success: COLORS.success,
         warning: COLORS.warning,
         error: COLORS.error,
         info: COLORS.info,
-        
-        // Feature-specific colors
-        blue: '#1976d2',
-        green: '#2e7d32',
-        orange: '#f57c00',
-        purple: '#7b1fa2',
-        
-        // Neutral colors
-        grey: {
-          50: '#fafafa',
-          100: '#f5f5f5',
-          200: '#eeeeee',
-          300: '#e0e0e0',
-          400: '#bdbdbd',
-          500: '#9e9e9e',
-          600: '#757575',
-          700: '#616161',
-          800: '#424242',
-          900: '#212121'
-        },
-        
-        // Background colors
-        background: {
-          default: '#f5f5f5',
-          paper: '#ffffff',
-          primary: '#f6f9fc',
-          secondary: '#eef2f7'
-        },
-        
-        // Text colors
-        text: {
-          primary: '#1a237e',
-          secondary: '#666666',
-          disabled: '#9e9e9e',
-          hint: '#757575'
-        },
-        
-        // Icon colors
-        icon: {
-          primary: '#1a237e',
-          secondary: '#666666',
-          disabled: '#9e9e9e'
-        },
-        
-        // Button colors
-        button: {
-          gradient: '#1a237e',
-          gradientSecondary: '#283593',
-          hoverGradient: '#283593',
-          hoverGradientSecondary: '#1a237e'
-        },
-        
-        // Border colors
-        border: {
-          light: 'rgba(255, 255, 255, 0.2)',
-          medium: '#e0e0e0',
-          dark: '#bdbdbd'
-        }
+        blue: GLOBAL_COLORS.blue,
+        green: GLOBAL_COLORS.green,
+        orange: GLOBAL_COLORS.orange,
+        purple: GLOBAL_COLORS.purple,
+        grey: GLOBAL_COLORS.grey,
+        background: GLOBAL_COLORS.background,
+        text: GLOBAL_COLORS.text,
+        icon: GLOBAL_COLORS.icon,
+        button: GLOBAL_COLORS.button,
+        border: GLOBAL_COLORS.border
       },
       gradients: {
         primary: 'linear-gradient(135deg, #1976d2 0%, #42a5f5 100%)',

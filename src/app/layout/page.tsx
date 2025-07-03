@@ -2,7 +2,7 @@ import { AppBar, Button, Typography, Box, Toolbar } from "@mui/material";
 import { Dashboard as DashboardIcon, Logout as LogoutIcon, People as PeopleIcon } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
 
-export default function Layout() {
+export default function DashboardLayout() {
     const router = useRouter();
 
     const handleLogout = () => {      

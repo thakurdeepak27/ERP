@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { features } from '@/constants/dashboard';
 import { useRouter } from 'next/navigation';
-import Layout from '../layout/page';
+import DashboardLayout from '../layout/page';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -18,7 +18,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <Layout />
+      <DashboardLayout />
       <Box component="main" sx={{ flexGrow: 1, background: theme.palette.background.default }}>
         <Container maxWidth="lg" sx={{ py: { xs: 3, sm: 4, md: 5 }, px: { xs: 2, sm: 3 } }}>
           <Typography 

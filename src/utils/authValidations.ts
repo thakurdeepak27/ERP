@@ -1,6 +1,10 @@
 import { LoginFormData, RegisterFormData, AuthError, ValidationResult } from '../types/auth.types';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ADMIN_NAME_REGEX = /^[a-z ,.'-]+$/i;
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,128}$/;
+const ORGANIZATION_NAME_REGEX = /^[a-zA-Z0-9\s&.-]+$/;
+const SANITIZE_INPUT_REGEX = /[<>]/g;
 
 export const validateLoginForm = (formData: LoginFormData): ValidationResult => {
   const errors: AuthError = {};
@@ -39,7 +43,7 @@ export const validateRegistrationField = (
       else if (value.length < 2) {
         return 'Admin name must be at least 2 characters';
       }
-      else if (!/^[a-z ,.'-]+$/i.test(value)) {
+      else if (!ADMIN_NAME_REGEX.test(value)) {
         return "Admin name can only contain letters ";
       }
       else if (value.length > 50) {
@@ -61,7 +65,7 @@ export const validateRegistrationField = (
       if (!value) {
         return 'Password is required';
       }
-      else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,128}$/.test(value)) {
+      else if (!PASSWORD_REGEX.test(value)) {
         return 'Password must be 8-128 characters and contain at least one uppercase letter, one lowercase letter, one number and one special character (!@#$%^&*)';
       }
       break;
@@ -81,7 +85,7 @@ export const validateRegistrationField = (
         return 'Organization name must be at least 2 characters';
       } else if (value.length > 100) {
         return 'Organization name is too long';
-      } else if (!/^[a-zA-Z0-9\s&.-]+$/.test(value)) {
+      } else if (!ORGANIZATION_NAME_REGEX.test(value)) {
         return 'Organization name contains invalid characters';
       }
       break;
@@ -120,5 +124,5 @@ export const validateRegistrationForm = (formData: RegisterFormData): Validation
 
 
 export const sanitizeInput = (input: string): string => {
-  return input.replace(/[<>]/g, '');
+  return input.replace(SANITIZE_INPUT_REGEX, '');
 }; 
