@@ -11,23 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 import { Delete as DeleteIcon } from '@mui/icons-material';
-
-export interface TableColumn<T> {
-  key: keyof T;
-  label: string;
-  render?: (value: any, row: T) => React.ReactNode;
-  align?: 'left' | 'center' | 'right';
-  width?: string | number;
-}
-
-export interface CustomTableProps<T> {
-  data: T[];
-  columns: TableColumn<T>[];
-  onDelete?: (item: T) => void;
-  deleteIcon?: React.ReactNode;
-  emptyMessage?: string;
-  sx?: any;
-}
+import { CustomTableProps } from '@/types/common.types';
 
 function CustomTable<T extends { id: number | string }>({
   data,

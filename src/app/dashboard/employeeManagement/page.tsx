@@ -25,11 +25,11 @@ import {
   Person as PersonIcon,
   Add as AddIcon,
 } from '@mui/icons-material';
-import DashboardLayout from '../../layout/page';
+import DashboardLayout from '@/app/layout/page';
 import { useTheme } from '@mui/material/styles';
-import CustomButton from '../../../components/common/Button';
-import { CustomTable, TableColumn } from '../../../components/common/Table';
-import { Employee } from './types';
+import CustomButton from '@/components/common/Button';
+import { CustomTable } from '@/components/common/Table';
+import { Employee, TableColumn } from '@/types/common.types';
 
 const ROLES = [
   'Senior Developer',
