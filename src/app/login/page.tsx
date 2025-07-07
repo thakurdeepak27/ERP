@@ -1,13 +1,15 @@
 'use client';
 
-import { Box, Button, TextField, Typography, Container, Paper, InputAdornment, IconButton, Link, Alert, useTheme } from "@mui/material";
-import { Visibility, VisibilityOff, Email, Lock } from '@mui/icons-material';
-import { useState } from 'react';
+import { Box, Typography, Container, Paper, Link, Alert, useTheme } from "@mui/material";
+import { Email, Lock } from '@mui/icons-material';
+import { LoginFormData, AuthError } from '@/types/common.types';
+import { validateLoginForm, sanitizeInput , encryptPassword} from '@/utils';
 import { useRouter } from 'next/navigation';
-import { LoginFormData, AuthError } from '@/types/auth.types';
-import { validateLoginForm, sanitizeInput } from '@/utils/authValidations';
 import { authService } from "@/services/auth";
-import { encryptPassword } from "@/utils/encryption";
+import { useState } from 'react';
+import CustomButton from "@/components/common/Button";
+import { BaseTextField, PasswordField } from "@/components/forms"; 
+
 
 export default function LoginPage() {
   const theme = useTheme();
@@ -44,7 +46,7 @@ export default function LoginPage() {
     try {
       const encryptedPassword = encryptPassword(formData.password);
       const response = await authService.login({ ...formData, password: encryptedPassword });
-      if (response && response.token) {
+        if (response && response.token) {
         document.cookie = `auth-token=${response.token}; path=/; max-age=3600; SameSite=Strict`;
         navigate.push('/dashboard');
       }
@@ -131,84 +133,31 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit}>
-            <TextField
+            <BaseTextField
               label="Email Address"
               type="email"
-              variant="outlined"
-              fullWidth
               value={formData.email}
-              onChange={(e) => handleInputChange('email', e.target.value)}
-              error={!!errors.email}
-              helperText={errors.email}
+              onChange={(value: string) => handleInputChange('email', value)}
+              error={errors.email}
               disabled={isLoading}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Email sx={{ color: theme.palette.global.colors.icon.primary }} />
-                  </InputAdornment>
-                ),
-              }}
-              sx={{
-                mb: 2,
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: theme.shape.borderRadius,
-                  '&:hover fieldset': {
-                    borderColor: theme.palette.global.colors.icon.primary,
-                  },
-                  '&.Mui-focused fieldset': {
-                    borderColor: theme.palette.global.colors.icon.primary,
-                    borderWidth: 2
-                  }
-                },
-              }}
+                icon={<Email sx={{ color: theme.palette.global.colors.icon.primary }} />}             
             />
 
-            <TextField
+            <PasswordField
               label="Password"
               type={showPassword ? "text" : "password"}
-              variant="outlined"
-              fullWidth
               value={formData.password}
-              onChange={(e) => handleInputChange('password', e.target.value)}
-              error={!!errors.password}
-              helperText={errors.password}
-              disabled={isLoading}
-              sx={{
-                mb: 3,
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: theme.shape.borderRadius,
-                  '&:hover fieldset': {
-                    borderColor: theme.palette.global.colors.icon.primary,
-                  },
-                  '&.Mui-focused fieldset': {
-                    borderColor: theme.palette.global.colors.icon.primary,
-                    borderWidth: 2
-                  }
-                },
-              }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Lock sx={{ color: theme.palette.global.colors.icon.primary }} />
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={() => setShowPassword(!showPassword)}
-                      edge="end"
-                      disabled={isLoading}
-                    >
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
+              onChange={(value: string) => handleInputChange('password', value)}
+              error={errors.password}
+              disabled={isLoading}             
+              icon={<Lock sx={{ color: theme.palette.global.colors.icon.primary }} />}
+              showPassword={showPassword}
+              onTogglePassword={() => setShowPassword(!showPassword)}     
             />
 
-            <Button
+            <CustomButton
               type="submit"
-              variant="contained"
+              variant="primary"
               fullWidth
               disabled={isLoading || hasErrors}
               sx={{
@@ -222,7 +171,7 @@ export default function LoginPage() {
               }}
             >
               {isLoading ? 'Signing in...' : 'Sign In'}
-            </Button>
+            </CustomButton> 
 
             <Box sx={{ mt: 3, textAlign: 'center' }}>
               <Typography variant="body2" sx={{ color: theme.palette.global.colors.text.secondary }}>

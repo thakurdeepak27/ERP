@@ -1,4 +1,4 @@
-import { LoginFormData, RegisterFormData, LoginResponse, RegisterResponse, ApiError } from '@/types/auth.types';
+import { LoginFormData, RegisterFormData } from '@/types/common.types';
 import axiosInstance from '@/lib/axios/axios'; 
 import { AxiosError } from 'axios';
 
@@ -6,9 +6,9 @@ import { AxiosError } from 'axios';
 export const authService = {
 
   // Login
-  login: async (credentials: LoginFormData): Promise<LoginResponse> => {
+  login: async (credentials: LoginFormData) => {
     try{
-      const response = await axiosInstance.post<LoginResponse>('login',{
+      const response = await axiosInstance.post('login',{
          email: credentials.email,
          password: credentials.password
       });
@@ -16,16 +16,16 @@ export const authService = {
     }
     catch(error){
       if(error instanceof AxiosError && error.response?.data){
-        const apiError = error.response.data as ApiError;
+        const apiError = error.response.data ;
         throw new Error(apiError.message || 'Failed to login');
       }
       throw new Error('Failed to login');
     }
   },
   // Register
-  register: async (data: RegisterFormData): Promise<RegisterResponse> => {
+  register: async (data: RegisterFormData) => {
     try{
-      const response = await axiosInstance.post<RegisterResponse>('register',{ 
+      const response = await axiosInstance.post('register',{ 
         orgName: data.organizationName,
         address: data.organizationAddress,
         user: {
@@ -39,7 +39,7 @@ export const authService = {
     }
     catch(error){ 
       if(error instanceof AxiosError && error.response?.data)  {
-        const apiError = error.response.data as ApiError;
+        const apiError = error.response.data ;
         throw new Error(apiError.message || 'Failed to register');
       }
       throw new Error('Failed to register');

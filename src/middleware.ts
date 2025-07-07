@@ -1,30 +1,34 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+const protectedRoutes = ['/dashboard', '/employeeManagement'];
 
-const protectedRoutes = ['/dashboard', '/profile', '/admin'];
-
-  export function middleware(request: NextRequest) { 
+export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const token = request.cookies.get('auth-token')?.value;
-  
-  if (protectedRoutes.some(route => path.startsWith(route)) && !token) {
+
+  const isProtected = protectedRoutes.some(route => path.startsWith(route));
+  const isPublic = path === '/login' || path === '/register' || path === '/';
+
+  // If user tries to access a protected route without token
+  if (isProtected && !token) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
-  if (token === 'dummy-token' && (path === '/login' || path === '/register' || path === '/landingPage' || path === '/')) {
+
+  // If user has token and tries to access public pages, redirect to dashboard
+  if (token && isPublic) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
+
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
     '/dashboard/:path*',
-    '/profile/:path*',
-    '/admin/:path*',
+    '/employeeManagement/:path*',
     '/login',
     '/register',
-    '/landingPage',
     '/',
-  ]
-}; 
+  ],
+};

@@ -1,4 +1,4 @@
-import { Feature } from '@/types/dashboard.types';
+import { Feature } from '@/types/common.types';
 import PeopleIcon from '@mui/icons-material/People';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import SettingsIcon from '@mui/icons-material/Settings';
@@ -31,7 +31,7 @@ export const features: Feature[] = [
   },
   {
     title: 'User Role Management',
-    description: 'Manage user roles and access permissions',
+    description: 'Manage user roles and acces s permissions',
     icon: SecurityIcon,
     path: '/dashboard/user-role-management',
     color: 'purple',

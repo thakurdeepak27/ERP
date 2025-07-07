@@ -8,7 +8,7 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
-import { features } from '@/constants/dashboard';
+import { features } from '@/constants';
 import { useRouter } from 'next/navigation';
 import DashboardLayout from '@/app/layout/page';
 

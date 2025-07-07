@@ -1,13 +1,14 @@
 'use client';
 
-import { Box, Button, Typography, Container, Paper, Link, Alert, useTheme } from "@mui/material";
+import { Box, Typography, Container, Paper, Link, Alert, useTheme } from "@mui/material";
 import { Business, Person, Email, Lock, LocationOn } from '@mui/icons-material';
 import { validateRegistrationForm, validateRegistrationField, sanitizeInput, encryptPassword } from '@/utils';
-import { RegisterFormData, AuthError } from '@/types/auth.types';
+import { RegisterFormData, AuthError } from '@/types/common.types';
 import { useRouter } from 'next/navigation';
 import { authService } from "@/services/auth";
 import { useState, useCallback } from 'react';
 import { BaseTextField, PasswordField, FormSection } from '@/components/forms';
+import CustomButton from "@/components/common/Button";
 
 export default function RegisterPage() {
   const theme = useTheme();
@@ -147,7 +148,7 @@ export default function RegisterPage() {
               <BaseTextField
                 label="Organization Admin Name"
                 value={formData.adminName}
-                onChange={(value) => handleInputChange('adminName', value)}
+                onChange={(value: string) => handleInputChange('adminName', value)}
                 error={errors.adminName}
                 disabled={isLoading}
                 icon={<Person sx={{ color: theme.palette.global.colors.icon.primary }} />}
@@ -156,7 +157,7 @@ export default function RegisterPage() {
               <BaseTextField
                 label="Organization Admin Email"
                 value={formData.adminEmail}
-                onChange={(value) => handleInputChange('adminEmail', value)}
+                onChange={(value: string) => handleInputChange('adminEmail', value)}
                 error={errors.adminEmail}
                 disabled={isLoading}
                 type="email"
@@ -166,7 +167,7 @@ export default function RegisterPage() {
               <PasswordField
                 label="Password"
                 value={formData.password}
-                onChange={(value) => handleInputChange('password', value)}
+                onChange={(value: string) => handleInputChange('password', value)}
                 error={errors.password}
                 disabled={isLoading}
                 icon={<Lock sx={{ color: theme.palette.global.colors.icon.primary }} />}
@@ -177,7 +178,7 @@ export default function RegisterPage() {
               <PasswordField
                 label="Confirm Password"
                 value={formData.confirmPassword}
-                onChange={(value) => handleInputChange('confirmPassword', value)}
+                onChange={(value: string) => handleInputChange('confirmPassword', value)}
                 error={errors.confirmPassword}
                 disabled={isLoading}
                 icon={<Lock sx={{ color: theme.palette.global.colors.icon.primary }} />}
@@ -191,7 +192,7 @@ export default function RegisterPage() {
               <BaseTextField
                 label="Organization Name"
                 value={formData.organizationName}
-                onChange={(value) => handleInputChange('organizationName', value)}
+                onChange={(value: string) => handleInputChange('organizationName', value)}
                 error={errors.organizationName}
                 disabled={isLoading}
                 icon={<Business sx={{ color: theme.palette.global.colors.icon.primary }} />}
@@ -200,7 +201,7 @@ export default function RegisterPage() {
               <BaseTextField
                 label="Organization Address"
                 value={formData.organizationAddress}
-                onChange={(value) => handleInputChange('organizationAddress', value)}
+                onChange={(value: string ) => handleInputChange('organizationAddress', value)}
                 error={errors.organizationAddress}
                 disabled={isLoading}
                 multiline
@@ -209,12 +210,12 @@ export default function RegisterPage() {
               />
             </FormSection>
 
-            <Button 
+            <CustomButton
               type="submit"
-              variant="contained" 
+              variant="primary" 
               fullWidth
               disabled={isLoading}
-              sx={{ 
+              sx={{   
                 mb: 3,
                 py: 1.5,
                 background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
@@ -237,7 +238,7 @@ export default function RegisterPage() {
               }}
             >
               {isLoading ? 'Creating Account...' : 'Create Organization Account'}
-            </Button>
+            </CustomButton>
 
             <Box sx={{ textAlign: 'center' }}>
               <Typography variant="body2" sx={{ color: theme.palette.global.colors.text.secondary, mb: 1 }}>

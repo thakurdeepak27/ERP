@@ -1,10 +1,6 @@
-import { LoginFormData, RegisterFormData, AuthError, ValidationResult } from '../types/auth.types';
+import { LoginFormData, RegisterFormData, AuthError, ValidationResult } from '@/types/common.types';
+import { EMAIL_REGEX, ADMIN_NAME_REGEX, PASSWORD_REGEX, ORGANIZATION_NAME_REGEX, SANITIZE_INPUT_REGEX } from '@/constants';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ADMIN_NAME_REGEX = /^[a-z ,.'-]+$/i;
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,128}$/;
-const ORGANIZATION_NAME_REGEX = /^[a-zA-Z0-9\s&.-]+$/;
-const SANITIZE_INPUT_REGEX = /[<>]/g;
 
 export const validateLoginForm = (formData: LoginFormData): ValidationResult => {
   const errors: AuthError = {};
