@@ -52,4 +52,10 @@ export const authService = {
     throw new Error('Not implemented');
   },
 
+  // Get Attendance Report
+  getAttendanceReport: async (data: any) => {
+    const response = await axiosInstance.get('attendance-report', { params: data });
+    return response.data;
+  },
+
 }; 

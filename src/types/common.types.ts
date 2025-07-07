@@ -101,4 +101,14 @@ export interface FormSectionProps {
   title: string;
   icon: React.ReactNode;
   children: React.ReactNode;
+}
+
+export interface AttendanceRow {
+  id: number;
+  name: string;
+  date: string;
+  role: string;
+  login: string;
+  logout: string;
+  totalHours: string;
 } 
