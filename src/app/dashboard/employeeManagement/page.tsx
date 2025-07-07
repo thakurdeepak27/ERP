@@ -25,7 +25,7 @@ import {
   Person as PersonIcon,
   Add as AddIcon,
 } from '@mui/icons-material';
-import DashboardLayout from '@/app/layout/page';
+import DashboardLayout from '@/components/layout/page';
 import { useTheme } from '@mui/material/styles';
 import CustomButton from '@/components/common/Button';
 import { CustomTable } from '@/components/common/Table';

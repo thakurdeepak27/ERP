@@ -1,7 +1,6 @@
 import { LoginFormData, RegisterFormData, AuthError, ValidationResult } from '@/types/common.types';
 import { EMAIL_REGEX, ADMIN_NAME_REGEX, PASSWORD_REGEX, ORGANIZATION_NAME_REGEX, SANITIZE_INPUT_REGEX } from '@/constants';
 
-
 export const validateLoginForm = (formData: LoginFormData): ValidationResult => {
   const errors: AuthError = {};
 
@@ -24,7 +23,6 @@ export const validateLoginForm = (formData: LoginFormData): ValidationResult => 
     errors
   };
 };
-
 
 export const validateRegistrationField = (
   field: keyof RegisterFormData,
