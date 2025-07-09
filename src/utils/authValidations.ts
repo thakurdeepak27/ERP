@@ -1,23 +1,9 @@
-import { LoginFormData, RegisterFormData, AuthError, ValidationResult } from '../types/auth.types';
+import { LoginFormData, RegisterFormData, AuthError, ValidationResult } from '@/types/common.types';
+import { EMAIL_REGEX, ADMIN_NAME_REGEX, PASSWORD_REGEX, ORGANIZATION_NAME_REGEX, SANITIZE_INPUT_REGEX } from '@/constants';
 
-// Email validation regex
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Password validation regex patterns
-const PASSWORD_PATTERNS = {
-  lowercase: /(?=.*[a-z])/,
-  uppercase: /(?=.*[A-Z])/,
-  number: /(?=.*\d)/,
-  special: /(?=.*[!@#$%^&*])/
-};
-
-/**
- * Validates login form data
- */
 export const validateLoginForm = (formData: LoginFormData): ValidationResult => {
   const errors: AuthError = {};
 
-  // Email validation
   if (!formData.email) {
     errors.email = 'Email is required';
   } else if (!EMAIL_REGEX.test(formData.email)) {
@@ -26,7 +12,6 @@ export const validateLoginForm = (formData: LoginFormData): ValidationResult => 
     errors.email = 'Email address is too long';
   }
 
-  // Password validation
   if (!formData.password) {
     errors.password = 'Password is required';
   } else if (formData.password.length < 8) {
@@ -39,12 +24,9 @@ export const validateLoginForm = (formData: LoginFormData): ValidationResult => 
   };
 };
 
-/**
- * Validates individual field for registration form
- */
 export const validateRegistrationField = (
-  field: keyof RegisterFormData, 
-  value: string, 
+  field: keyof RegisterFormData,
+  value: string,
   formData?: RegisterFormData
 ): string | null => {
   switch (field) {
@@ -52,10 +34,10 @@ export const validateRegistrationField = (
       if (!value) {
         return 'Admin name is required';
       }
-      else if(value.length < 2) {
+      else if (value.length < 2) {
         return 'Admin name must be at least 2 characters';
       }
-      else if(!/^[a-z ,.'-]+$/i.test(value)) {
+      else if (!ADMIN_NAME_REGEX.test(value)) {
         return "Admin name can only contain letters ";
       }
       else if (value.length > 50) {
@@ -77,7 +59,7 @@ export const validateRegistrationField = (
       if (!value) {
         return 'Password is required';
       }
-      else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,128}$/.test(value)) {
+      else if (!PASSWORD_REGEX.test(value)) {
         return 'Password must be 8-128 characters and contain at least one uppercase letter, one lowercase letter, one number and one special character (!@#$%^&*)';
       }
       break;
@@ -97,7 +79,7 @@ export const validateRegistrationField = (
         return 'Organization name must be at least 2 characters';
       } else if (value.length > 100) {
         return 'Organization name is too long';
-      } else if (!/^[a-zA-Z0-9\s&.-]+$/.test(value)) {
+      } else if (!ORGANIZATION_NAME_REGEX.test(value)) {
         return 'Organization name contains invalid characters';
       }
       break;
@@ -116,13 +98,10 @@ export const validateRegistrationField = (
   return null;
 };
 
-/**
- * Validates complete registration form
- */
+
 export const validateRegistrationForm = (formData: RegisterFormData): ValidationResult => {
   const errors: AuthError = {};
 
-  // Validate each field
   Object.keys(formData).forEach((field) => {
     const key = field as keyof RegisterFormData;
     const error = validateRegistrationField(key, formData[key], formData);
@@ -137,51 +116,7 @@ export const validateRegistrationForm = (formData: RegisterFormData): Validation
   };
 };
 
-/**
- * Validates email format
- */
-export const isValidEmail = (email: string): boolean => {
-  return EMAIL_REGEX.test(email);
-};
 
-/**
- * Validates password strength
- */
-export const getPasswordStrength = (password: string): {
-  score: number;
-  feedback: string[];
-} => {
-  const feedback: string[] = [];
-  let score = 0;
-
-  if (password.length >= 8) score++;
-  else feedback.push('At least 8 characters');
-
-  if (PASSWORD_PATTERNS.lowercase.test(password)) score++;
-  else feedback.push('Include lowercase letter');
-
-  if (PASSWORD_PATTERNS.uppercase.test(password)) score++;
-  else feedback.push('Include uppercase letter');
-
-  if (PASSWORD_PATTERNS.number.test(password)) score++;
-  else feedback.push('Include number');
-
-  if (PASSWORD_PATTERNS.special.test(password)) score++;
-  else feedback.push('Include special character');
-
-  return { score, feedback };
-};
-
-/**
- * Sanitizes user input
- */
 export const sanitizeInput = (input: string): string => {
-  return input.replace(/[<>]/g, '');
-};
-
-/**
- * Validates token format (basic check)
- */
-export const isValidToken = (token: string): boolean => {
-  return Boolean(token && token.length > 0 && token !== 'undefined' && token !== 'null');
+  return input.replace(SANITIZE_INPUT_REGEX, '');
 }; 
