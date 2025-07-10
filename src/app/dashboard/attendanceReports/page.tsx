@@ -1,26 +1,27 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { Box, Typography, TextField, InputAdornment, IconButton, Grid, Paper, Divider } from "@mui/material";
+import { attendanceTableColumns, DEFAULT_PAGE, DEFAULT_PAGE_SIZE, DEFAULT_ROW_COUNT, INITIAL_LOADING_STATE } from '@/constants';
 import SearchIcon from '@mui/icons-material/Search';
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { AttendanceRow } from '@/types/common.types';
 import { useTheme } from '@mui/material/styles';
 import CustomButton from '@/components/common/Button/Button';
 import { authService } from '@/services/auth';
-import { attendanceColumns } from '@/constants/attendanceColumns';
+import { CustomTable } from '@/components/common/Table';
 
 export default function AttendanceReportsPage() {
     const theme = useTheme();
-    const [name, setName] = useState<string>('');
+
+    const [name, setName] = useState<string>(''); 
     const [startDate, setStartDate] = useState<string>('');
     const [endDate, setEndDate] = useState<string>('');
     // Table data
     const [rows, setRows] = useState<AttendanceRow[]>([]);
-    const [loading, setLoading] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(INITIAL_LOADING_STATE);
     // Pagination
-    const [page, setPage] = useState<number>(0);
-    const [pageSize, setPageSize] = useState<number>(10);
-    const [rowCount, setRowCount] = useState<number>(0);
+    const [page, setPage] = useState<number>(DEFAULT_PAGE);
+    const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
+    const [rowCount, setRowCount] = useState<number>(DEFAULT_ROW_COUNT);
 
     // CSV export handler
     const handleExport = async () => {
@@ -28,9 +29,9 @@ export default function AttendanceReportsPage() {
       setLoading(true);
       try {
         // Export current filtered data
-        const headers = attendanceColumns.map((col: GridColDef<AttendanceRow>) => col.headerName).join(",");
+        const headers = attendanceTableColumns.map(col => col.label).join(",");
         const csvRows = rows.map(row =>
-          attendanceColumns.map((col: GridColDef<AttendanceRow>) => JSON.stringify(row[col.field as keyof AttendanceRow] ?? "")).join(",")
+          attendanceTableColumns.map(col => JSON.stringify(row[col.key] ?? "")).join(",")
         );
         const csvContent = [headers, ...csvRows].join("\n");
         const blob = new Blob([csvContent], { type: "text/csv" });
@@ -107,7 +108,7 @@ export default function AttendanceReportsPage() {
               variant="primary"
               size="small"
               onClick={handleExport}
-              disabled={loading}
+              disabled={loading || rows.length === 0}
               sx={{
                 minWidth: 100,
                 ml: 2,
@@ -126,11 +127,10 @@ export default function AttendanceReportsPage() {
                 },
               }}
             >
-              {loading ? "EXPORTING..." : "EXPORT"}
+              {"EXPORT"}
             </CustomButton>
           </Box>
           <Divider sx={{ mb: 3, bgcolor: theme.palette.divider }} />
-
           {/* Filters */}
           <Grid container spacing={2} justifyContent="center" sx={{ mb: 2 }}>
             {/* First Row */}
@@ -174,45 +174,36 @@ export default function AttendanceReportsPage() {
                 variant="outlined"
                 fullWidth
                 value={endDate}
-                onChange={e => setEndDate(e.target.value)}
-       
+                onChange={e => setEndDate(e.target.value)}    
                 sx={{ borderRadius: 2, background: theme.palette.background.default }}
               />
             </Grid>
           </Grid>
-
           {/* Data Table */}
           <Box sx={{ mt: 4 }}>
-            <DataGrid
-              rows={rows}
-              columns={attendanceColumns}
-              pageSizeOptions={[10, 20, 50]}
-              paginationModel={{ page, pageSize }}
-              onPaginationModelChange={({ page, pageSize }) => {
-                setPage(page);
-                setPageSize(pageSize);
-              }}
-              rowCount={rowCount}
-              pagination
-              paginationMode="server"
-              loading={loading}
-              disableColumnMenu
-              disableColumnFilter
-              disableColumnSelector
-              disableRowSelectionOnClick={false}
-              hideFooterSelectedRowCount={false}
+            <CustomTable
+              data={rows}
+              columns={attendanceTableColumns}
+              emptyMessage="No attendance records found"
               sx={{
-                borderRadius: 2,
                 background: theme.palette.background.paper,
-                "& .MuiDataGrid-row:nth-of-type(even)": {
+                "& .MuiTableRow-root:nth-of-type(even)": {
                   backgroundColor: theme.palette.background.default,
                 },
-                "& .MuiDataGrid-columnHeaders": {
+                "& .MuiTableHead-root .MuiTableRow-root": {
                   background: theme.palette.primary.light,
-                  fontWeight: "bold",
-                  fontSize: "1rem",
                 },
               }}
+              pagination={{
+                enabled: true,
+                page,
+                pageSize,
+                totalCount: rowCount,
+                pageSizeOptions: [10, 20, 50],
+                onPageChange: setPage,
+                onPageSizeChange: setPageSize,
+              }}
+              loading={loading}
             />
           </Box>
         </Paper>

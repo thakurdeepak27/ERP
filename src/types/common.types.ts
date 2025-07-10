@@ -16,6 +16,16 @@ export interface TableColumn<T> {
     deleteIcon?: React.ReactNode;
     emptyMessage?: string;
     sx?: any;
+    // Pagination props
+    pagination?: {
+      enabled: boolean;
+      page: number;
+      pageSize: number;
+      totalCount: number;
+      pageSizeOptions?: number[];
+      onPageChange: (page: number) => void;
+      onPageSizeChange: (pageSize: number) => void;
+    };
   }
   export interface CustomButtonProps extends Omit<MuiButtonProps, 'variant' | 'size' | 'style'> {
     variant?: 'primary' | 'secondary' | 'outlined' | 'text';
