@@ -52,6 +52,7 @@ export default function LoginPage() {
       }
       else {
         throw new Error('Login failed: No token received');
+        
       }
     } catch (error) {
       setErrors({ general: 'Login failed. Please try again.' });
@@ -159,7 +160,7 @@ export default function LoginPage() {
               type="submit"
               variant="primary"
               fullWidth
-              disabled={isLoading || hasErrors}
+              disabled={isLoading}
               sx={{
                 py: 1.5,
                 background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
