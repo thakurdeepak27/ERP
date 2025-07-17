@@ -114,11 +114,17 @@ export interface FormSectionProps {
 }
 
 export interface AttendanceRow {
-  id: number;
-  name: string;
+  id: string;
+  employeeId: string;
   date: string;
-  role: string;
-  login: string;
-  logout: string;
-  totalHours: string;
+  loginTime: string;
+  logoutTime: string;
+  totalHours: number;
+  createdAt: string;
+  updatedAt: string;
+  employee: {
+    id: string;
+    name: string;
+    email: string;
+  };
 } 
