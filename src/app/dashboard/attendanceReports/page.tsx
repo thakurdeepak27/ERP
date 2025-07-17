@@ -5,9 +5,8 @@ import { attendanceTableColumns, DEFAULT_PAGE, DEFAULT_PAGE_SIZE, DEFAULT_ROW_CO
 import SearchIcon from '@mui/icons-material/Search';
 import { AttendanceRow } from '@/types/common.types';
 import { useTheme } from '@mui/material/styles';
-import CustomButton from '@/components/common/Button/Button';
 import { authService } from '@/services/auth';
-import { CustomTable } from '@/components/common/Table';
+import { CustomTable,CustomButton } from '@/components/common';
 
 export default function AttendanceReportsPage() {
     const theme = useTheme();
@@ -15,24 +14,32 @@ export default function AttendanceReportsPage() {
     const [name, setName] = useState<string>(''); 
     const [startDate, setStartDate] = useState<string>('');
     const [endDate, setEndDate] = useState<string>('');
-    // Table data
     const [rows, setRows] = useState<AttendanceRow[]>([]);
     const [loading, setLoading] = useState<boolean>(INITIAL_LOADING_STATE);
-    // Pagination
     const [page, setPage] = useState<number>(DEFAULT_PAGE);
     const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
     const [rowCount, setRowCount] = useState<number>(DEFAULT_ROW_COUNT);
 
-    // CSV export handler
     const handleExport = async () => {
       if (!rows.length) return;
       setLoading(true);
       try {
-        // Export current filtered data
         const headers = attendanceTableColumns.map(col => col.label).join(",");
-        const csvRows = rows.map(row =>
-          attendanceTableColumns.map(col => JSON.stringify(row[col.key] ?? "")).join(",")
-        );
+        const csvRows = rows.map(row => {
+          return attendanceTableColumns.map(col => {
+            let value = row[col.key as keyof AttendanceRow];
+            if (col.key === 'date' && value) {
+              return JSON.stringify(new Date(value as string).toLocaleDateString());
+            }
+            if ((col.key === 'loginTime' || col.key === 'logoutTime') && value) {
+              return JSON.stringify(new Date(value as string).toLocaleTimeString());
+            }
+            if (col.render) {
+              return JSON.stringify(col.render(null, row) ?? "");
+            }
+            return JSON.stringify(value ?? "");
+          }).join(",");
+        });
         const csvContent = [headers, ...csvRows].join("\n");
         const blob = new Blob([csvContent], { type: "text/csv" });
         const url = URL.createObjectURL(blob);
@@ -48,22 +55,14 @@ export default function AttendanceReportsPage() {
       }
     };
 
-    // Reset page when filters change
     useEffect(() => {
         setPage(0);
     }, [name, startDate, endDate]);
 
-    // Fetch data from API
     useEffect(() => {
         setLoading(true);
         
-        authService.getAttendanceReport({
-            name: name.trim(), 
-            startDate: startDate, 
-            endDate: endDate,  
-            page: page + 1, 
-            pageSize
-        })
+        authService.getAttendanceReport(name,startDate,endDate)
         .then((res: any) => {
             setRows(res.data || []); 
             setRowCount(res.total || 0); 
@@ -75,7 +74,7 @@ export default function AttendanceReportsPage() {
         })
         .finally(() => setLoading(false));
     }, [name, startDate, endDate, page, pageSize]);
-
+    
     return (
       <Box
         sx={{
