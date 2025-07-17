@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create axios instance with default config
 const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.17:3000/api/',
+  baseURL: process.env.NEXT_PUBLIC_API_URL ,
   headers: {
     'Content-Type': 'application/json',
     'Authorization':`Bearer ${localStorage.getItem('auth-token')}`

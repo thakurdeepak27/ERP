@@ -46,9 +46,9 @@ export default function LoginPage() {
     try {
       const encryptedPassword = encryptPassword(formData.password);
       const response = await authService.login({ ...formData, password: encryptedPassword });
-        if (response && response.data.token) {
+        if (response && response?.data?.token) {
         document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
-        navigate.push('/dashboard');
+        navigate.push('/dashboard');  
       }
       else {
         throw new Error('Login failed: No token received');

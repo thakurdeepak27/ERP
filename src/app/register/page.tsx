@@ -59,7 +59,7 @@ export default function RegisterPage() {
         password: encryptedPassword,
         confirmPassword: encryptedConfirmPassword
       });
-      if (response && response.data.token) {
+      if (response && response?.data?.token) {
         document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
         navigate.push('/dashboard');
       } else {
