@@ -1,6 +1,6 @@
 import { TextField, InputAdornment, IconButton, useTheme } from "@mui/material";
 import { Visibility, VisibilityOff } from '@mui/icons-material';
-import { PasswordFieldProps } from "@/types/register.types";
+import { PasswordFieldProps } from "@/types/common.types";
 
 const PasswordField: React.FC<PasswordFieldProps> = ({
   label,
@@ -51,7 +51,7 @@ const PasswordField: React.FC<PasswordFieldProps> = ({
               edge="end"
               disabled={disabled}
             >
-              {showPassword ? <VisibilityOff /> : <Visibility />}
+              {!showPassword ? <VisibilityOff /> : <Visibility />}
             </IconButton>
           </InputAdornment>
         ),

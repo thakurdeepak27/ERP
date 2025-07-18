@@ -59,8 +59,8 @@ export default function RegisterPage() {
         password: encryptedPassword,
         confirmPassword: encryptedConfirmPassword
       });
-      if (response && response.token) {
-        document.cookie = `auth-token=${response.token}; path=/; max-age=3600; SameSite=Strict`;
+      if (response && response?.data?.token) {
+        document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
         navigate.push('/dashboard');
       } else {
         throw new Error('Registration failed: No token received');

@@ -46,12 +46,13 @@ export default function LoginPage() {
     try {
       const encryptedPassword = encryptPassword(formData.password);
       const response = await authService.login({ ...formData, password: encryptedPassword });
-        if (response && response.token) {
-        document.cookie = `auth-token=${response.token}; path=/; max-age=3600; SameSite=Strict`;
+        if (response && response?.data?.token) {
+        document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
         navigate.push('/dashboard');
       }
       else {
         throw new Error('Login failed: No token received');
+        
       }
     } catch (error) {
       setErrors({ general: 'Login failed. Please try again.' });
@@ -159,7 +160,7 @@ export default function LoginPage() {
               type="submit"
               variant="primary"
               fullWidth
-              disabled={isLoading || hasErrors}
+              disabled={isLoading}
               sx={{
                 py: 1.5,
                 background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
