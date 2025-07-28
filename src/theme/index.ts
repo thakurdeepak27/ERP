@@ -1,4 +1,99 @@
-import { createTheme } from '@mui/material/styles';
+import { createTheme, Theme } from '@mui/material/styles';
+import '@/types/theme.types';
+
+
+const COLORS = {
+  primary: {
+    main: '#1976d2',
+    light: '#42a5f5',
+    dark: '#1565c0',
+    contrast: '#ffffff'
+  },
+  secondary: {
+    main: '#9c27b0',
+    light: '#ba68c8',
+    dark: '#7b1fa2',
+    contrast: '#ffffff'
+  },
+  success: {
+    main: '#2e7d32',
+    light: '#4caf50',
+    dark: '#1b5e20',
+    contrast: '#ffffff'
+  },
+  warning: {
+    main: '#f57c00',
+    light: '#ff9800',
+    dark: '#e65100',
+    contrast: '#ffffff'
+  },
+  error: {
+    main: '#d32f2f',
+    light: '#f44336',
+    dark: '#c62828',
+    contrast: '#ffffff'
+  },
+  info: {
+    main: '#0288d1',
+    light: '#03a9f4',
+    dark: '#01579b',
+    contrast: '#ffffff'
+  }
+} as const;
+
+const GLOBAL_COLORS = {
+
+  blue: '#1976d2',
+  green: '#2e7d32',
+  orange: '#f57c00',
+  purple: '#7b1fa2',
+
+  grey: {
+    50: '#fafafa',
+    100: '#f5f5f5',
+    200: '#eeeeee',
+    300: '#e0e0e0',
+    400: '#bdbdbd',
+    500: '#9e9e9e',
+    600: '#757575',
+    700: '#616161',
+    800: '#424242',
+    900: '#212121'
+  },
+
+  background: {
+    default: '#f5f5f5',
+    paper: '#ffffff',
+    primary: '#f6f9fc',
+    secondary: '#eef2f7'
+  },
+
+  text: {
+    primary: '#1a237e',
+    secondary: '#666666',
+    disabled: '#9e9e9e',
+    hint: '#757575'
+  },
+
+  icon: {
+    primary: '#1a237e',
+    secondary: '#666666',
+    disabled: '#9e9e9e'
+  },
+
+  button: {
+    gradient: '#1a237e',
+    gradientSecondary: '#283593',
+    hoverGradient: '#283593',
+    hoverGradientSecondary: '#1a237e'
+  },
+
+  border: {
+    light: 'rgba(255, 255, 255, 0.2)',
+    medium: '#e0e0e0',
+    dark: '#bdbdbd'
+  }
+} as const;
 
 const theme = createTheme({
   components: {
@@ -85,20 +180,52 @@ const theme = createTheme({
     },
   },
   palette: {
-    primary: {
-      main: '#1976d2',
-      light: '#42a5f5',
-      dark: '#1565c0',
-    },
-    secondary: {
-      main: '#9c27b0',
-      light: '#ba68c8',
-      dark: '#7b1fa2',
-    },
+
+    primary: COLORS.primary,
+    secondary: COLORS.secondary,
+    success: COLORS.success,
+    warning: COLORS.warning,
+    error: COLORS.error,
+    info: COLORS.info,
     background: {
-      default: '#f5f5f5',
-      paper: '#ffffff',
+      default: GLOBAL_COLORS.background.default,
+      paper: GLOBAL_COLORS.background.paper,
     },
+
+    global: {
+      colors: {
+        primary: COLORS.primary,
+        secondary: COLORS.secondary,
+        success: COLORS.success,
+        warning: COLORS.warning,
+        error: COLORS.error,
+        info: COLORS.info,
+        blue: GLOBAL_COLORS.blue,
+        green: GLOBAL_COLORS.green,
+        orange: GLOBAL_COLORS.orange,
+        purple: GLOBAL_COLORS.purple,
+        grey: GLOBAL_COLORS.grey,
+        background: GLOBAL_COLORS.background,
+        text: GLOBAL_COLORS.text,
+        icon: GLOBAL_COLORS.icon,
+        button: GLOBAL_COLORS.button,
+        border: GLOBAL_COLORS.border
+      },
+      gradients: {
+        primary: 'linear-gradient(135deg, #1976d2 0%, #42a5f5 100%)',
+        secondary: 'linear-gradient(135deg, #9c27b0 0%, #ba68c8 100%)',
+        success: 'linear-gradient(135deg, #2e7d32 0%, #4caf50 100%)',
+        warning: 'linear-gradient(135deg, #f57c00 0%, #ff9800 100%)',
+        error: 'linear-gradient(135deg, #d32f2f 0%, #f44336 100%)',
+        info: 'linear-gradient(135deg, #0288d1 0%, #03a9f4 100%)',
+        blue: 'linear-gradient(135deg, #1976d2 0%, #42a5f5 100%)',
+        green: 'linear-gradient(135deg, #2e7d32 0%, #4caf50 100%)',
+        orange: 'linear-gradient(135deg, #f57c00 0%, #ff9800 100%)',
+        purple: 'linear-gradient(135deg, #7b1fa2 0%, #9c27b0 100%)',
+        header: 'linear-gradient(45deg, #1a237e 0%, #283593 100%)',
+        background: 'linear-gradient(135deg, #f6f9fc 0%, #eef2f7 100%)'
+      }
+    }
   },
   shape: {
     borderRadius: 8,
@@ -106,4 +233,6 @@ const theme = createTheme({
   spacing: 8,
 });
 
-export default theme; 
+// Export the theme type for better TypeScript support
+export type AppTheme = typeof theme;
+export default theme;  
