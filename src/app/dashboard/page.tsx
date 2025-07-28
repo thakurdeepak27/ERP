@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { features } from '@/constants';
 import { useRouter } from 'next/navigation';
-import DashboardLayout from '@/components/layout/page';
+import { DashboardLayout } from '@/components';
 
 export default function DashboardPage() {
   const router = useRouter();
