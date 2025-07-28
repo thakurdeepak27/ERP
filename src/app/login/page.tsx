@@ -2,14 +2,13 @@
 
 import { Box, Typography, Container, Paper, Link, Alert, useTheme } from "@mui/material";
 import { Email, Lock } from '@mui/icons-material';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+import { authService } from "@/services/auth";
+import {CustomButton,BaseTextField, PasswordField } from "@/components"; 
 import { LoginFormData, AuthError } from '@/types/common.types';
 import { validateLoginForm, sanitizeInput , encryptPassword} from '@/utils';
-import { useRouter } from 'next/navigation';
-import { authService } from "@/services/auth";
-import { useState } from 'react';
-import CustomButton from "@/components/common/Button";
-import { BaseTextField, PasswordField } from "@/components/forms"; 
-
 
 export default function LoginPage() {
   const theme = useTheme();
@@ -48,6 +47,7 @@ export default function LoginPage() {
       const response = await authService.login({ ...formData, password: encryptedPassword });
         if (response && response?.data?.token) {
         document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
+        localStorage.setItem('auth-token', response?.data?.token);
         navigate.push('/dashboard');
       }
       else {
@@ -111,7 +111,7 @@ export default function LoginPage() {
                 fontSize: { xs: '1.75rem', md: '2.125rem' }
               }}
             >
-              Welcome Back
+              Login
             </Typography>
 
             <Typography

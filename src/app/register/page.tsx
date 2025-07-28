@@ -2,17 +2,18 @@
 
 import { Box, Typography, Container, Paper, Link, Alert, useTheme } from "@mui/material";
 import { Business, Person, Email, Lock, LocationOn } from '@mui/icons-material';
+import { useRouter } from 'next/navigation';
+import { useState, useCallback } from 'react';
+
+import { authService } from "@/services/auth";
+import { CustomButton,BaseTextField, PasswordField, FormSection } from '@/components';
 import { validateRegistrationForm, validateRegistrationField, sanitizeInput, encryptPassword } from '@/utils';
 import { RegisterFormData, AuthError } from '@/types/common.types';
-import { useRouter } from 'next/navigation';
-import { authService } from "@/services/auth";
-import { useState, useCallback } from 'react';
-import { BaseTextField, PasswordField, FormSection } from '@/components/forms';
-import CustomButton from "@/components/common/Button";
 
 export default function RegisterPage() {
   const theme = useTheme();
   const navigate = useRouter();
+  
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -61,6 +62,7 @@ export default function RegisterPage() {
       });
       if (response && response?.data?.token) {
         document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
+        localStorage.setItem('auth-token', response?.data?.token);
         navigate.push('/dashboard');
       } else {
         throw new Error('Registration failed: No token received');

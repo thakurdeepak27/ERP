@@ -18,6 +18,7 @@ import {
   SelectChangeEvent,
 } from '@mui/material';
 import { Delete as DeleteIcon } from '@mui/icons-material';
+
 import { CustomTableProps } from '@/types/common.types';
 
 function CustomTable<T extends { id: number | string }>({
@@ -51,11 +52,6 @@ function CustomTable<T extends { id: number | string }>({
                   {column.label}
                 </TableCell>
               ))}
-              {hasActions && (
-              <TableCell align="right" sx={{ fontWeight: 600, fontSize: 15 }}>
-                  Actions
-                </TableCell>
-              )}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -68,7 +64,7 @@ function CustomTable<T extends { id: number | string }>({
             ) : data.length === 0 ? (
               <TableRow>
                 <TableCell 
-                  colSpan={hasActions ? columns.length + 1 : columns.length} 
+                  colSpan={columns.length} 
                   align="center" 
                   sx={{ py: 4, color: 'text.secondary' }}
                 >
@@ -90,23 +86,6 @@ function CustomTable<T extends { id: number | string }>({
                       }
                     </TableCell>
                   ))}
-                  {hasActions && (
-                    <TableCell align="right">
-                      <IconButton
-                        onClick={() => onDelete!(row)}
-                        title="Delete"
-                        sx={{
-                          color: 'error.main',
-                          '&:hover': {
-                            bgcolor: 'error.light',
-                            color: 'error.contrastText'
-                          }
-                        }}
-                      >
-                        {deleteIcon}
-                      </IconButton>
-                    </TableCell>
-                  )}
                 </TableRow>
               ))
             )}

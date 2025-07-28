@@ -1,12 +1,14 @@
 'use client';
+
 import { useState, useEffect } from 'react';
 import { Box, Typography, TextField, InputAdornment, IconButton, Grid, Paper, Divider } from "@mui/material";
-import { attendanceTableColumns, DEFAULT_PAGE, DEFAULT_PAGE_SIZE, DEFAULT_ROW_COUNT, INITIAL_LOADING_STATE } from '@/constants';
 import SearchIcon from '@mui/icons-material/Search';
-import { AttendanceRow } from '@/types/common.types';
 import { useTheme } from '@mui/material/styles';
+
+import { CustomTable,CustomButton,DashboardLayout } from '@/components';
+import { attendanceTableColumns, DEFAULT_PAGE, DEFAULT_PAGE_SIZE, DEFAULT_ROW_COUNT, INITIAL_LOADING_STATE } from '@/constants';
+import { AttendanceRow } from '@/types/common.types';
 import { authService } from '@/services/auth';
-import { CustomTable,CustomButton } from '@/components/common';
 
 export default function AttendanceReportsPage() {
     const theme = useTheme();
@@ -29,15 +31,15 @@ export default function AttendanceReportsPage() {
           return attendanceTableColumns.map(col => {
             let value = row[col.key as keyof AttendanceRow];
             if (col.key === 'date' && value) {
-              return JSON.stringify(new Date(value as string).toLocaleDateString());
+              return `"${new Date(value as string).toLocaleDateString()}"`;
             }
-            if ((col.key === 'loginTime' || col.key === 'logoutTime') && value) {
-              return JSON.stringify(new Date(value as string).toLocaleTimeString());
+            if (col.key === 'loginTime' && value) {
+              return `"${new Date(value as string).toLocaleTimeString()}"`;
             }
-            if (col.render) {
-              return JSON.stringify(col.render(null, row) ?? "");
+            if (col.key === 'logoutTime' && value) {
+              return `"${new Date(value as string).toLocaleTimeString()}"`;
             }
-            return JSON.stringify(value ?? "");
+            return `"${value ?? ""}"`;
           }).join(",");
         });
         const csvContent = [headers, ...csvRows].join("\n");
@@ -76,6 +78,8 @@ export default function AttendanceReportsPage() {
     }, [name, startDate, endDate, page, pageSize]);
     
     return (
+      <>
+      <DashboardLayout/>
       <Box
         sx={{
           minHeight: "100vh",
@@ -207,5 +211,6 @@ export default function AttendanceReportsPage() {
           </Box>
         </Paper>
       </Box>
+      </>
     );
 }

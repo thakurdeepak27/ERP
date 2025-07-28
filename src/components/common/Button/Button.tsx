@@ -2,9 +2,10 @@
 
 import React from 'react';
 import { Button as MuiButton } from '@mui/material';
+
 import { CustomButtonProps } from '@/types/common.types';
 
-const CustomButton: React.FC<CustomButtonProps> = ({
+export const CustomButton: React.FC<CustomButtonProps> = ({
   children,
   variant = 'primary',
   size = 'medium',
@@ -40,5 +41,3 @@ const CustomButton: React.FC<CustomButtonProps> = ({
     </MuiButton>
   );
 };
-
-export default CustomButton;

@@ -1,8 +1,8 @@
 import { AppBar, Button, Typography, Box, Toolbar } from "@mui/material";
-import { Dashboard as DashboardIcon, Logout as LogoutIcon, People as PeopleIcon } from "@mui/icons-material";
+import { Dashboard as DashboardIcon, Logout as LogoutIcon, People as PeopleIcon ,Assessment as AssessmentIcon} from "@mui/icons-material";
 import { useRouter } from "next/navigation";
 
-export default function DashboardLayout() {
+export const DashboardLayout = () => {
     const router = useRouter();
 
     const handleLogout = () => {      
@@ -72,6 +72,21 @@ export default function DashboardLayout() {
                                 onClick={() => router.push('/dashboard/employeeManagement')}
                             >
                                 Employee Management
+                            </Button>
+                            <Button
+                                startIcon={<AssessmentIcon />}
+                                sx={{ 
+                                    color: 'grey.900', 
+                                    fontWeight: 600, 
+                                    textTransform: 'none', 
+                                    mx: 1,
+                                    fontSize: { sm: 14, md: 15 },
+                                    px: { sm: 1.5, md: 2 },
+                                    py: { sm: 0.75, md: 1 }
+                                }}
+                                onClick={() => router.push('/dashboard/attendanceReports')}
+                            >
+                                Attendance Reports
                             </Button>
                         </Box>
                     </Box>
