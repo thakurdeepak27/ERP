@@ -1,14 +1,22 @@
-'use client';
+"use client";
 
-import { Box, Typography, Container, Paper, Link, Alert, useTheme } from "@mui/material";
-import { Email, Lock } from '@mui/icons-material';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import {
+  Box,
+  Typography,
+  Container,
+  Paper,
+  Link,
+  Alert,
+  useTheme,
+} from "@mui/material";
+import { Email, Lock } from "@mui/icons-material";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 import { authService } from "@/services/auth";
-import {CustomButton,BaseTextField, PasswordField } from "@/components"; 
-import { LoginFormData, AuthError } from '@/types/common.types';
-import { validateLoginForm, sanitizeInput , encryptPassword} from '@/utils';
+import { CustomButton, BaseTextField, PasswordField } from "@/components";
+import { LoginFormData, AuthError } from "@/types/common.types";
+import { validateLoginForm, sanitizeInput, encryptPassword } from "@/utils";
 
 export default function LoginPage() {
   const theme = useTheme();
@@ -16,17 +24,17 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState<LoginFormData>({
-    email: '',
-    password: ''
+    email: "",
+    password: "",
   });
   const [errors, setErrors] = useState<AuthError>({});
 
   const handleInputChange = (field: keyof LoginFormData, value: string) => {
     const sanitizedValue = sanitizeInput(value);
-    setFormData(prev => ({ ...prev, [field]: sanitizedValue }));
+    setFormData((prev) => ({ ...prev, [field]: sanitizedValue }));
 
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
 
@@ -44,18 +52,19 @@ export default function LoginPage() {
 
     try {
       const encryptedPassword = encryptPassword(formData.password);
-      const response = await authService.login({ ...formData, password: encryptedPassword });
-        if (response && response?.data?.token) {
+      const response = await authService.login({
+        ...formData,
+        password: encryptedPassword,
+      });
+      if (response && response?.data?.token) {
         document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
-        localStorage.setItem('auth-token', response?.data?.token);
-        navigate.push('/dashboard');
-      }
-      else {
-        throw new Error('Login failed: No token received');
-        
+        localStorage.setItem("auth-token", response?.data?.token);
+        navigate.push("/dashboard");
+      } else {
+        throw new Error("Login failed: No token received");
       }
     } catch (error) {
-      setErrors({ general: 'Login failed. Please try again.' });
+      setErrors({ general: "Login failed. Please try again." });
     } finally {
       setIsLoading(false);
     }
@@ -66,49 +75,49 @@ export default function LoginPage() {
   return (
     <Box
       sx={{
-        minHeight: '100vh',
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
+        minHeight: "100vh",
+        width: "100%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
         background: `linear-gradient(135deg, ${theme.palette.global.colors.background.primary} 0%, ${theme.palette.global.colors.background.secondary} 100%)`,
         py: 4,
-        position: 'relative',
-        '&::before': {
+        position: "relative",
+        "&::before": {
           content: '""',
-          position: 'absolute',
+          position: "absolute",
           top: 0,
           left: 0,
           right: 0,
-          height: '40vh',
+          height: "40vh",
           background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
-          clipPath: 'polygon(0 0, 100% 0, 100% 85%, 0 100%)',
-          zIndex: 0
-        }
+          clipPath: "polygon(0 0, 100% 0, 100% 85%, 0 100%)",
+          zIndex: 0,
+        },
       }}
     >
-      <Container maxWidth="sm" sx={{ position: 'relative', zIndex: 1 }}>
+      <Container maxWidth="sm" sx={{ position: "relative", zIndex: 1 }}>
         <Paper
           elevation={4}
           sx={{
             p: { xs: 3, md: 5 },
             borderRadius: theme.shape.borderRadius,
             background: theme.palette.global.colors.background.paper,
-            backdropFilter: 'blur(10px)',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
-            border: `1px solid ${theme.palette.global.colors.border.light}`
+            backdropFilter: "blur(10px)",
+            boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+            border: `1px solid ${theme.palette.global.colors.border.light}`,
           }}
         >
-          <Box sx={{ textAlign: 'center', mb: 4 }}>
+          <Box sx={{ textAlign: "center", mb: 4 }}>
             <Typography
               variant="h4"
               component="h1"
               sx={{
                 mb: 1,
                 color: theme.palette.global.colors.text.primary,
-                fontWeight: 'bold',
-                fontSize: { xs: '1.75rem', md: '2.125rem' }
+                fontWeight: "bold",
+                fontSize: { xs: "1.75rem", md: "2.125rem" },
               }}
             >
               Login
@@ -118,9 +127,9 @@ export default function LoginPage() {
               variant="body1"
               sx={{
                 color: theme.palette.global.colors.text.secondary,
-                maxWidth: '600px',
-                mx: 'auto',
-                lineHeight: 1.6
+                maxWidth: "600px",
+                mx: "auto",
+                lineHeight: 1.6,
               }}
             >
               Sign in to your organization account to continue
@@ -138,22 +147,30 @@ export default function LoginPage() {
               label="Email Address"
               type="email"
               value={formData.email}
-              onChange={(value: string) => handleInputChange('email', value)}
+              onChange={(value: string) => handleInputChange("email", value)}
               error={errors.email}
               disabled={isLoading}
-                icon={<Email sx={{ color: theme.palette.global.colors.icon.primary }} />}             
+              icon={
+                <Email
+                  sx={{ color: theme.palette.global.colors.icon.primary }}
+                />
+              }
             />
 
             <PasswordField
               label="Password"
               type={showPassword ? "text" : "password"}
               value={formData.password}
-              onChange={(value: string) => handleInputChange('password', value)}
+              onChange={(value: string) => handleInputChange("password", value)}
               error={errors.password}
-              disabled={isLoading}             
-              icon={<Lock sx={{ color: theme.palette.global.colors.icon.primary }} />}
+              disabled={isLoading}
+              icon={
+                <Lock
+                  sx={{ color: theme.palette.global.colors.icon.primary }}
+                />
+              }
               showPassword={showPassword}
-              onTogglePassword={() => setShowPassword(!showPassword)}     
+              onTogglePassword={() => setShowPassword(!showPassword)}
             />
 
             <CustomButton
@@ -164,28 +181,31 @@ export default function LoginPage() {
               sx={{
                 py: 1.5,
                 background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
-                fontSize: '1rem',
+                fontSize: "1rem",
                 fontWeight: 600,
-                '&:hover': {
+                "&:hover": {
                   background: `linear-gradient(45deg, ${theme.palette.global.colors.button.hoverGradient} 0%, ${theme.palette.global.colors.button.hoverGradientSecondary} 100%)`,
-                }
+                },
               }}
             >
-              {isLoading ? 'Signing in...' : 'Sign In'}
-            </CustomButton> 
+              {isLoading ? "Signing in..." : "Sign In"}
+            </CustomButton>
 
-            <Box sx={{ mt: 3, textAlign: 'center' }}>
-              <Typography variant="body2" sx={{ color: theme.palette.global.colors.text.secondary }}>
-                Don't have an account?{' '}
+            <Box sx={{ mt: 3, textAlign: "center" }}>
+              <Typography
+                variant="body2"
+                sx={{ color: theme.palette.global.colors.text.secondary }}
+              >
+                Don't have an account?{" "}
                 <Link
                   href="/register"
                   sx={{
                     color: theme.palette.global.colors.text.primary,
                     fontWeight: 500,
-                    textDecoration: 'none',
-                    '&:hover': {
-                      textDecoration: 'underline'
-                    }
+                    textDecoration: "none",
+                    "&:hover": {
+                      textDecoration: "underline",
+                    },
                   }}
                 >
                   Register here

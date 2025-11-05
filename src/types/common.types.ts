@@ -122,6 +122,7 @@ export interface AttendanceRow {
   totalHours: number;
   createdAt: string;
   updatedAt: string;
+  dailyWorkHours: number;
   employee: {
     id: string;
     name: string;

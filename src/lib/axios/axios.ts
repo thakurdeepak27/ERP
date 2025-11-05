@@ -1,19 +1,20 @@
-import axios from 'axios';
+import axios from "axios";
 
 const axiosInstance = axios.create({
-  baseURL: 'http://192.168.1.12:3000/api/',
+  baseURL: "http://localhost:5000/api/",
   headers: {
-    'Content-Type': 'application/json',
-  }
+    "Content-Type": "application/json",
+    // Authorization: `Bearer ${localStorage.getItem("auth-token")}`,
+  },
 });
 
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   axiosInstance.interceptors.request.use(
     (config) => {
-      const token = localStorage.getItem('auth-token');
+      const token = localStorage.getItem("auth-token");
       if (token) {
-        const cleanToken = token.replace(/^"(.+)"$/, '$1');
-        config.headers['Authorization'] = `Bearer ${cleanToken}`;
+        const cleanToken = token.replace(/^"(.+)"$/, "$1");
+        config.headers["Authorization"] = `Bearer ${cleanToken}`;
       }
       return config;
     },
@@ -21,6 +22,7 @@ if (typeof window !== 'undefined') {
   );
 }
 
+// Response interceptor
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => Promise.reject(error)

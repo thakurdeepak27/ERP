@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   Box,
   Container,
@@ -22,24 +22,24 @@ import {
   SelectChangeEvent,
   Button,
   CircularProgress,
-} from '@mui/material';
+} from "@mui/material";
 import {
   Person as PersonIcon,
   Add as AddIcon,
   PhotoCamera,
   Close as CloseIcon,
-} from '@mui/icons-material';
-import { useTheme } from '@mui/material/styles';
+} from "@mui/icons-material";
+import { useTheme } from "@mui/material/styles";
 import ReactWebcam from "react-webcam";
 
-import { encryptPassword } from '@/utils';
-import { CustomTable, CustomButton,DashboardLayout } from '@/components';
-import { Employee, TableColumn } from '@/types/common.types';
-import { authService } from '@/services/auth';
+import { encryptPassword } from "@/utils";
+import { CustomTable, CustomButton, DashboardLayout } from "@/components";
+import { Employee, TableColumn } from "@/types/common.types";
+import { authService } from "@/services/auth";
 
 function base64ToFile(base64: string, filename: string): File {
-  const arr = base64.split(',');
-  const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+  const arr = base64.split(",");
+  const mime = arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
   const bstr = atob(arr[1]);
   let n = bstr.length;
   const u8arr = new Uint8Array(n);
@@ -59,23 +59,31 @@ function isValidName(name: string) {
 export default function EmployeeManagementPage() {
   const theme = useTheme();
   const [employees, setEmployees] = useState<Employee[]>([]);
-  const [snackbar, setSnackbar] = useState('');
-  const [snackbarSeverity, setSnackbarSeverity] = useState<'success' | 'error'>('success');
+  const [snackbar, setSnackbar] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">(
+    "success"
+  );
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [cameraDialogOpen, setCameraDialogOpen] = useState(false);
-  const [newEmployee, setNewEmployee] = useState({ name: '', email: '', password: '', roleId: '' });
+  const [newEmployee, setNewEmployee] = useState({
+    name: "",
+    email: "",
+    password: "",
+    roleId: "",
+    dailyWorkHours: 0,
+  });
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [roles, setRoles] = useState<{ id: string; title: string }[]>([]);
   const [isLoadingRoles, setIsLoadingRoles] = useState(false);
   const [showAddRoleInput, setShowAddRoleInput] = useState(false);
-  const [newRole, setNewRole] = useState('');
+  const [newRole, setNewRole] = useState("");
   const [isLoadingEmployees, setIsLoadingEmployees] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({
-    name: '',
-    email: '',
-    startDate: '',
-    endDate: '',
+    name: "",
+    email: "",
+    startDate: "",
+    endDate: "",
   });
 
   const webcamRef = useRef<any>(null);
@@ -83,24 +91,24 @@ export default function EmployeeManagementPage() {
 
   const tableColumns: TableColumn<Employee>[] = [
     {
-      key: 'name',
-      label: 'Name',
+      key: "name",
+      label: "Name",
     },
     {
-      key: 'email',
-      label: 'Email',
+      key: "email",
+      label: "Email",
     },
     {
-      key: 'role',
-      label: 'Role',
+      key: "role",
+      label: "Role",
       render: (value: string) => (
         <Chip
           label={getRoleTitle(value)}
           size="small"
           sx={{
-            bgcolor: 'primary.light',
-            color: 'primary.contrastText',
-            fontWeight: 500
+            bgcolor: "primary.light",
+            color: "primary.contrastText",
+            fontWeight: 500,
           }}
         />
       ),
@@ -109,11 +117,16 @@ export default function EmployeeManagementPage() {
 
   const handleDelete = (emp: Employee) => {
     setEmployees((prev) => prev.filter((e) => e.id !== emp.id));
-    setSnackbar('Employee deleted');
+    setSnackbar("Employee deleted");
   };
-
   const handleAddDialogOpen = () => {
-    setNewEmployee({ name: '', email: '', password: '', roleId: '' });
+    setNewEmployee({
+      name: "",
+      email: "",
+      password: "",
+      roleId: "",
+      dailyWorkHours: 0,
+    });
     setAddDialogOpen(true);
   };
 
@@ -123,13 +136,16 @@ export default function EmployeeManagementPage() {
 
   const handleTextFieldChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setNewEmployee((prev) => ({ ...prev, [name]: value }));
+    setNewEmployee((prev) => ({
+      ...prev,
+      [name]: name === "dailyWorkHours" ? Number(value) : value,
+    }));
   };
 
   const handleSelectChange = (e: SelectChangeEvent<string>) => {
     const { name, value } = e.target;
-    
-    if (value === '__add_new__') {
+
+    if (value === "__add_new__") {
       setShowAddRoleInput(true);
       return;
     }
@@ -139,14 +155,19 @@ export default function EmployeeManagementPage() {
   const handleCameraDialogOpen = () => {
     setCameraDialogOpen(true);
     setCapturedImage(null);
-    setTimeout(() => {
-    }, 100);
+    setTimeout(() => {}, 100);
   };
 
   const handleCameraDialogClose = () => {
     setCameraDialogOpen(false);
     setCapturedImage(null);
-    setNewEmployee({ name: '', email: '', password: '', roleId: '' });
+    setNewEmployee({
+      name: "",
+      email: "",
+      password: "",
+      roleId: "",
+      dailyWorkHours: 0,
+    });
   };
 
   const capturePhoto = useCallback(() => {
@@ -167,11 +188,11 @@ export default function EmployeeManagementPage() {
       setEmployees(
         (response || []).map((emp: any) => ({
           ...emp,
-          role: emp.role?.title || '',
+          role: emp.role?.title || "",
         }))
       );
     } catch (error) {
-      setSnackbar('Failed to load employees');
+      setSnackbar("Failed to load employees");
     } finally {
       setIsLoadingEmployees(false);
     }
@@ -190,8 +211,8 @@ export default function EmployeeManagementPage() {
         setRoles(response.data.data);
       }
     } catch (error) {
-      console.error('Error fetching roles:', error);
-      setSnackbar('Failed to load roles. Please try again.');
+      console.error("Error fetching roles:", error);
+      setSnackbar("Failed to load roles. Please try again.");
     } finally {
       setIsLoadingRoles(false);
     }
@@ -199,145 +220,175 @@ export default function EmployeeManagementPage() {
 
   const handleAddRole = async () => {
     if (!newRole.trim()) {
-      setSnackbar('Please enter a role name');
+      setSnackbar("Please enter a role name");
       return;
     }
-    
+
     try {
       const response = await authService.addRole(newRole);
       if (response.data && response.data.title) {
         setShowAddRoleInput(false);
-        console.log('Role added successfully:', response.data.role);
-        try{
-      const result = await authService.getRoles();
-       if (result.data && Array.isArray(result.data.data)) {
-        setRoles(result.data.data);
-      }}
-      catch (error) {
-        console.error('Error fetching updated roles:', error);
-      }
-        setNewRole('');
-        setSnackbar('Role added successfully!');
-
+        console.log("Role added successfully:", response.data.role);
+        try {
+          const result = await authService.getRoles();
+          if (result.data && Array.isArray(result.data.data)) {
+            setRoles(result.data.data);
+          }
+        } catch (error) {
+          console.error("Error fetching updated roles:", error);
+        }
+        setNewRole("");
+        setSnackbar("Role added successfully!");
       } else {
-        console.error('Invalid response structure:', response);
-        setSnackbar('Failed to add role. Invalid response.');
+        console.error("Invalid response structure:", response);
+        setSnackbar("Failed to add role. Invalid response.");
       }
     } catch (error) {
-      console.error('Error adding role:', error);
-      setSnackbar('Failed to add role. Please try again.');
+      console.error("Error adding role:", error);
+      setSnackbar("Failed to add role. Please try again.");
     }
   };
 
   const getRoleTitle = (roleId: string) => {
-    const role = roles.find(r => r.id === roleId);
+    const role = roles.find((r) => r.id === roleId);
     return role ? role.title : roleId;
   };
 
   const handleAddEmployeeDialog = () => {
-  if (
-    !newEmployee.name ||
-    !newEmployee.email ||
-    !newEmployee.password ||
-    !newEmployee.roleId
-  ) {
-    setSnackbar('Please fill all fields before proceeding.');
-    setSnackbarSeverity('error');
-    return;
-  }
-  setAddDialogOpen(false);
-  handleCameraDialogOpen();
-};
-
-const handleFinish = async () => {
-  if (!capturedImage) {
-    setSnackbar('Please capture a photo first.');
-    return;
-  }
-  if (!newEmployee.name || !newEmployee.email || !newEmployee.password || !newEmployee.roleId) {
-    setSnackbar('Please fill all fields');
-    return;
-  }
-  setLoading(true)
-  try {
-    const encryptedPassword = encryptPassword(newEmployee.password);
-
-    const response = await authService.addEmployee({
-      ...newEmployee,
-      password: encryptedPassword,
-    });
-    const userId = response?.userId || response?.data?.id || response?.data?._id;
-    if (!userId) {
-      setSnackbar('Failed to get user ID after adding employee.');
+    if (
+      !newEmployee.name ||
+      !newEmployee.email ||
+      !newEmployee.password ||
+      !newEmployee.roleId ||
+      !newEmployee.dailyWorkHours
+    ) {
+      setSnackbar("Please fill all fields before proceeding.");
+      setSnackbarSeverity("error");
       return;
     }
-    const imageFile = base64ToFile(capturedImage, 'employee-photo.jpg');
-    await authService.uploadPhoto(imageFile, userId);
-    setSnackbar('Employee and photo registered successfully!');
-    setSnackbarSeverity('success');
-    fetchEmployees();
-    setTimeout(() => {
-      handleCameraDialogClose();
-    }, 200);
-  } catch (error) {
-    setSnackbar('Failed to register employee. Please try again.');
-    setSnackbarSeverity('error');
-  }
-  finally {
-    setLoading(false);
-  }
-};
+    setAddDialogOpen(false);
+    handleCameraDialogOpen();
+  };
+
+  const handleFinish = async () => {
+    if (!capturedImage) {
+      setSnackbar("Please capture a photo first.");
+      return;
+    }
+    if (
+      !newEmployee.name ||
+      !newEmployee.email ||
+      !newEmployee.password ||
+      !newEmployee.roleId ||
+      !newEmployee.dailyWorkHours
+    ) {
+      setSnackbar("Please fill all fields");
+      return;
+    }
+    setLoading(true);
+    try {
+      const encryptedPassword = encryptPassword(newEmployee.password);
+      console.log("add emp====", newEmployee);
+      const response = await authService.addEmployee({
+        ...newEmployee,
+        password: encryptedPassword,
+      });
+      const userId =
+        response?.userId || response?.data?.id || response?.data?._id;
+      if (!userId) {
+        setSnackbar("Failed to get user ID after adding employee.");
+        return;
+      }
+      const imageFile = base64ToFile(capturedImage, "employee-photo.jpg");
+      await authService.uploadPhoto(imageFile, userId);
+      setSnackbar("Employee and photo registered successfully!");
+      setSnackbarSeverity("success");
+      fetchEmployees();
+      setTimeout(() => {
+        handleCameraDialogClose();
+      }, 200);
+    } catch (error) {
+      setSnackbar("Failed to register employee. Please try again.");
+      setSnackbarSeverity("error");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setNewEmployee((prev) => ({ ...prev, name: value }));
-    setErrors(prev => ({
+    setErrors((prev) => ({
       ...prev,
-      name: isValidName(value) ? '' : 'Name must be at least 2 characters',
+      name: isValidName(value) ? "" : "Name must be at least 2 characters",
     }));
   };
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setNewEmployee((prev) => ({ ...prev, email: value }));
-    setErrors(prev => ({
+    setErrors((prev) => ({
       ...prev,
-      email: isValidEmail(value) ? '' : 'Enter a valid email address',
+      email: isValidEmail(value) ? "" : "Enter a valid email address",
     }));
   };
 
   return (
     <>
-     {loading && (
-      <Box
-        sx={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '100vw',
-          height: '100vh',
-          zIndex: 9999,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <CircularProgress size={80} thickness={4} />
-      </Box>
-    )}
+      {loading && (
+        <Box
+          sx={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            zIndex: 9999,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <CircularProgress size={80} thickness={4} />
+        </Box>
+      )}
       <DashboardLayout />
       <Container maxWidth="lg" sx={{ py: 6 }}>
-        <Paper sx={{ 
-          p: 4, 
-          borderRadius: 3, 
-          boxShadow: `0 4px 20px ${theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.1)'}` 
-        }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
-            <PersonIcon sx={{ fontSize: 40, color: 'primary.main', mb: 2 }} />
-            <Typography variant="h4" sx={{ fontWeight: 700, mb: 1, textAlign: 'center', color: 'text.primary' }}>
+        <Paper
+          sx={{
+            p: 4,
+            borderRadius: 3,
+            boxShadow: `0 4px 20px ${
+              theme.palette.mode === "dark"
+                ? "rgba(0,0,0,0.3)"
+                : "rgba(0,0,0,0.1)"
+            }`,
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              mb: 4,
+            }}
+          >
+            <PersonIcon sx={{ fontSize: 40, color: "primary.main", mb: 2 }} />
+            <Typography
+              variant="h4"
+              sx={{
+                fontWeight: 700,
+                mb: 1,
+                textAlign: "center",
+                color: "text.primary",
+              }}
+            >
               Employee Management
             </Typography>
-            <Typography variant="body1" sx={{ color: 'text.secondary', mb: 3, textAlign: 'center' }}>
+            <Typography
+              variant="body1"
+              sx={{ color: "text.secondary", mb: 3, textAlign: "center" }}
+            >
               Manage your organization's workforce efficiently
             </Typography>
             <CustomButton
@@ -350,7 +401,7 @@ const handleFinish = async () => {
                 px: 4,
                 py: 1.5,
                 borderRadius: 2,
-                fontSize: 16
+                fontSize: 16,
               }}
             >
               Add Employee
@@ -366,12 +417,17 @@ const handleFinish = async () => {
         </Paper>
 
         {/* Add Employee Dialog */}
-        <Dialog open={addDialogOpen} onClose={handleAddDialogClose} maxWidth="sm" fullWidth>
+        <Dialog
+          open={addDialogOpen}
+          onClose={handleAddDialogClose}
+          maxWidth="sm"
+          fullWidth
+        >
           <DialogTitle sx={{ pb: 1 }}>
             <Typography variant="h6" sx={{ fontWeight: 600 }}>
               Add New Employee
             </Typography>
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
               Enter employee information to add them to the system
             </Typography>
           </DialogTitle>
@@ -386,7 +442,7 @@ const handleFinish = async () => {
                 error={!!errors.name}
                 helperText={errors.name}
                 required
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
               />
               <TextField
                 label="Email"
@@ -398,7 +454,7 @@ const handleFinish = async () => {
                 helperText={errors.email}
                 required
                 type="email"
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
               />
               <FormControl fullWidth required key={roles.length}>
                 <InputLabel>Role</InputLabel>
@@ -408,40 +464,40 @@ const handleFinish = async () => {
                   label="Role"
                   onChange={handleSelectChange}
                   disabled={isLoadingRoles}
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
                 >
                   {roles.map((role) => (
-                    <MenuItem
-                      key={role.id}
-                      value={role.id}
-                    >
+                    <MenuItem key={role.id} value={role.id}>
                       {role.title}
                     </MenuItem>
                   ))}
-                  <MenuItem 
-                    value="__add_new__" 
-                    sx={{ 
-                      borderTop: '1px solid',
-                      borderColor: 'divider',
-                      fontStyle: 'italic',
-                      color: 'primary.main'
+                  <MenuItem
+                    value="__add_new__"
+                    sx={{
+                      borderTop: "1px solid",
+                      borderColor: "divider",
+                      fontStyle: "italic",
+                      color: "primary.main",
                     }}
                   >
                     + Add New Role
                   </MenuItem>
                 </Select>
               </FormControl>
-              
+
               {showAddRoleInput && (
-                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
                   <TextField
                     label="New Role"
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value)}
                     size="small"
-                    sx={{ flex: 1, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                    sx={{
+                      flex: 1,
+                      "& .MuiOutlinedInput-root": { borderRadius: 2 },
+                    }}
                     onKeyPress={(e) => {
-                      if (e.key === 'Enter') {
+                      if (e.key === "Enter") {
                         handleAddRole();
                       }
                     }}
@@ -460,7 +516,7 @@ const handleFinish = async () => {
                     size="small"
                     onClick={() => {
                       setShowAddRoleInput(false);
-                      setNewRole('');
+                      setNewRole("");
                     }}
                     sx={{ px: 2, py: 1, borderRadius: 2 }}
                   >
@@ -476,7 +532,17 @@ const handleFinish = async () => {
                 fullWidth
                 required
                 type="password"
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
+              />
+              <TextField
+                label="working Hours"
+                name="dailyWorkHours"
+                value={newEmployee.dailyWorkHours}
+                onChange={handleTextFieldChange}
+                fullWidth
+                required
+                type="text"
+                sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
               />
             </Stack>
           </DialogContent>
@@ -486,7 +552,7 @@ const handleFinish = async () => {
               onClick={handleAddDialogClose}
               sx={{
                 px: 3,
-                py: 1
+                py: 1,
               }}
             >
               Cancel
@@ -497,8 +563,8 @@ const handleFinish = async () => {
               sx={{
                 px: 3,
                 py: 1,
-                borderRadius: 2
-              }}  
+                borderRadius: 2,
+              }}
             >
               Next
             </CustomButton>
@@ -506,55 +572,65 @@ const handleFinish = async () => {
         </Dialog>
 
         {/* Camera Dialog */}
-        <Dialog 
-          open={cameraDialogOpen} 
-          onClose={handleCameraDialogClose} 
-          maxWidth="md" 
+        <Dialog
+          open={cameraDialogOpen}
+          onClose={handleCameraDialogClose}
+          maxWidth="md"
           fullWidth
           PaperProps={{
-            sx: { borderRadius: 3 }
+            sx: { borderRadius: 3 },
           }}
         >
           <DialogTitle sx={{ pb: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
               <Box>
                 <Typography variant="h6" sx={{ fontWeight: 600 }}>
                   Employee Photo Capture
                 </Typography>
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
                   Take a photo for {newEmployee.name}
                 </Typography>
               </Box>
               <Button
                 onClick={handleCameraDialogClose}
-                sx={{ minWidth: 'auto', p: 1 }}
+                sx={{ minWidth: "auto", p: 1 }}
               >
                 <CloseIcon />
               </Button>
             </Box>
           </DialogTitle>
           <DialogContent>
-            <Box sx={{ 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center', 
-              gap: 3,
-              py: 2 
-            }}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 3,
+                py: 2,
+              }}
+            >
               {!capturedImage ? (
                 <>
-                  <Box sx={{ 
-                    position: 'relative',
-                    width: '100%',
-                    maxWidth: 500,
-                    height: 400,
-                    bgcolor: 'grey.100',
-                    borderRadius: 2,
-                    overflow: 'hidden',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
+                  <Box
+                    sx={{
+                      position: "relative",
+                      width: "100%",
+                      maxWidth: 500,
+                      height: 400,
+                      bgcolor: "grey.100",
+                      borderRadius: 2,
+                      overflow: "hidden",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
                     <ReactWebcam
                       audio={false}
                       ref={webcamRef}
@@ -564,12 +640,12 @@ const handleFinish = async () => {
                       videoConstraints={{
                         width: 640,
                         height: 480,
-                        facingMode: "user"
+                        facingMode: "user",
                       }}
                       style={{
                         width: "100%",
                         height: "100%",
-                        objectFit: "cover"
+                        objectFit: "cover",
                       }}
                     />
                   </Box>
@@ -582,7 +658,7 @@ const handleFinish = async () => {
                       px: 4,
                       py: 1.5,
                       borderRadius: 2,
-                      fontSize: 16
+                      fontSize: 16,
                     }}
                   >
                     Capture Photo
@@ -590,26 +666,28 @@ const handleFinish = async () => {
                 </>
               ) : (
                 <>
-                  <Box sx={{ 
-                    width: '100%',
-                    maxWidth: 500,
-                    height: 400,
-                    borderRadius: 2,
-                    overflow: 'hidden',
-                    border: '2px solid',
-                    borderColor: 'primary.main'
-                  }}>
+                  <Box
+                    sx={{
+                      width: "100%",
+                      maxWidth: 500,
+                      height: 400,
+                      borderRadius: 2,
+                      overflow: "hidden",
+                      border: "2px solid",
+                      borderColor: "primary.main",
+                    }}
+                  >
                     <img
                       src={capturedImage}
                       alt="Captured employee photo"
                       style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover'
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
                       }}
                     />
                   </Box>
-                  
+
                   <Stack direction="row" spacing={2}>
                     <CustomButton
                       variant="outlined"
@@ -617,7 +695,7 @@ const handleFinish = async () => {
                       sx={{
                         px: 3,
                         py: 1,
-                        borderRadius: 2
+                        borderRadius: 2,
                       }}
                     >
                       Retake Photo
@@ -628,7 +706,7 @@ const handleFinish = async () => {
                       sx={{
                         px: 3,
                         py: 1,
-                        borderRadius: 2
+                        borderRadius: 2,
                       }}
                     >
                       Finish
@@ -643,19 +721,20 @@ const handleFinish = async () => {
         <Snackbar
           open={!!snackbar}
           autoHideDuration={4000}
-          onClose={() => setSnackbar('')}
-          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          onClose={() => setSnackbar("")}
+          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         >
-          <Alert onClose={() => setSnackbar('')} severity={snackbarSeverity} sx={{ width: '100%' }}>
+          <Alert
+            onClose={() => setSnackbar("")}
+            severity={snackbarSeverity}
+            sx={{ width: "100%" }}
+          >
             {snackbar}
           </Alert>
         </Snackbar>
       </Container>
-      
-      <canvas
-        ref={canvasRef}
-        style={{ display: 'none' }}
-      />
+
+      <canvas ref={canvasRef} style={{ display: "none" }} />
     </>
   );
 }
