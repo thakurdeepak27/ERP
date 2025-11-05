@@ -10,6 +10,7 @@ export const authService = {
     console.log("credentials===", credentials);
 
     try {
+      console.log("Attempting to login with credentials:", credentials);
       const response = await axiosInstance.post("/login", {
         email: credentials.email,
         password: credentials.password,

@@ -44,14 +44,16 @@ export default function LoginPage() {
     setIsLoading(true);
 
     const validation = validateLoginForm(formData);
-
+    console.log("Validation result:", validation);
     if (!validation.isValid) {
+      console.log("Validation errors:", validation.errors);
       setErrors(validation.errors);
       setIsLoading(false);
       return;
     }
 
     try {
+      console.log("Form Data Submitted:", formData);
       const encryptedPassword = encryptPassword(formData.password);
       console.log("Encrypted Password:", encryptedPassword);
       const response = await authService.login({
