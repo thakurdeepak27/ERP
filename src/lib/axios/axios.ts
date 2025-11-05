@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-  baseURL: "http://localhost:5000/api/",
+  baseURL: "http://43.205.108.73:5000/api/",
   headers: {
     "Content-Type": "application/json",
     // Authorization: `Bearer ${localStorage.getItem("auth-token")}`,
