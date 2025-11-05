@@ -39,6 +39,7 @@ export default function LoginPage() {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
+    console.log("handleSubmit called");
     e.preventDefault();
     setIsLoading(true);
 
@@ -52,10 +53,12 @@ export default function LoginPage() {
 
     try {
       const encryptedPassword = encryptPassword(formData.password);
+      console.log("Encrypted Password:", encryptedPassword);
       const response = await authService.login({
         ...formData,
         password: encryptedPassword,
       });
+      console.log("Login response:", response);
       if (response && response?.data?.token) {
         document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
         localStorage.setItem("auth-token", response?.data?.token);

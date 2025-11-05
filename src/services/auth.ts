@@ -6,7 +6,7 @@ import axiosInstance from "@/lib/axios/axios";
 export const authService = {
   // Login
   login: async (credentials: LoginFormData) => {
-    console.log(localStorage.getItem("auth-token"));
+    console.log("auth-token==", localStorage.getItem("auth-token"));
     console.log("credentials===", credentials);
 
     try {
