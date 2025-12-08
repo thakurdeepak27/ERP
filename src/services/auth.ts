@@ -2,25 +2,29 @@ import { AxiosError } from "axios";
 
 import { LoginFormData, RegisterFormData } from "@/types/common.types";
 import axiosInstance from "@/lib/axios/axios";
+import getPublicIp from "@/utils/getPublicIp";
 
 export const authService = {
   // Login
   login: async (credentials: LoginFormData) => {
-    console.log("auth-token==", localStorage.getItem("auth-token"));
-    console.log("credentials===", credentials);
-
     try {
-      console.log("Attempting to login with credentials:", credentials);
-      const response = await axiosInstance.post("/login", {
-        email: credentials.email,
-        password: credentials.password,
-      });
-      console.log("repone====", response);
+      const response = await axiosInstance.post(
+        "/login",
+        {
+          email: credentials.email,
+          password: credentials.password,
+        },
+        {
+          headers: {
+            "x-device-type": "web",
+          },
+        }
+      );
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response?.data) {
-        const apiError = error.response.data;
-        throw new Error(apiError.message || "Failed to login");
+        const apiError = error.response.data || error.response.data.error;
+        throw new Error(apiError.error || "Failed to login");
       }
       throw new Error("Failed to login");
     }
@@ -39,9 +43,11 @@ export const authService = {
       });
       return response.data;
     } catch (error) {
+      console.log("Register error caught in service:", error);
       if (error instanceof AxiosError && error.response?.data) {
-        const apiError = error.response.data;
-        throw new Error(apiError.message || "Failed to register");
+        const apiError = error.response.data || error.response.data.error;
+        console.log("API Error details:", apiError);
+        throw new Error(apiError.error || "Failed to register");
       }
       throw new Error("Failed to register");
     }
@@ -93,16 +99,25 @@ export const authService = {
   },
 
   addEmployee: async (data: any) => {
+    const publicIp = await getPublicIp();
     try {
-      console.log("Adding Employee with data:", data);
-      const response = await axiosInstance.post("employees", data);
-      console.log("Add Employee Response:", response);
+      const response = await axiosInstance.post("employees", data, {
+        headers: {
+          ...(publicIp && { "x-client-ip": publicIp }),
+        },
+      });
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response?.data) {
-        const apiError = error.response.data;
-        throw new Error(apiError.message || "Failed to add employee");
+        const apiError = error.response.data.detail;
+        const message =
+          typeof apiError === "string"
+            ? apiError
+            : apiError?.message || "Failed to add employee";
+
+        throw new Error(message);
       }
+
       throw new Error("Failed to add employee");
     }
   },
@@ -110,7 +125,6 @@ export const authService = {
   getEmployees: async () => {
     try {
       const response = await axiosInstance.get("employees");
-      console.log("Get Employees Response:", response);
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response?.data) {
@@ -122,12 +136,9 @@ export const authService = {
   },
 
   uploadPhoto: async (photo: File, userId: string) => {
-    console.log("Uploading photo for user ID:", userId);
     const formData = new FormData();
     formData.append("employeeId", userId);
     formData.append("image", photo);
-    console.log("photo file=====", photo);
-    console.log("formdata========", formData);
     try {
       const response = await axiosInstance.post(
         "employees/upload-photo",
@@ -138,7 +149,6 @@ export const authService = {
           },
         }
       );
-      console.log("Upload Photo Response:", response);
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response?.data) {
@@ -146,6 +156,45 @@ export const authService = {
         throw new Error(apiError.message || "Failed to upload photo");
       }
       throw new Error("Failed to upload photo");
+    }
+  },
+
+  updateValidationType: async ({
+    validationType,
+    radius,
+    center,
+  }: {
+    validationType: "ip" | "geofence" | "both" | "none";
+    radius?: number;
+    center?: { lat: number; lng: number };
+  }) => {
+    const publicIp = await getPublicIp();
+
+    try {
+      // Build request body dynamically
+      const payload: any = { validationType };
+
+      if (validationType === "geofence" || validationType === "both") {
+        payload.radius = radius;
+        payload.center = center;
+      }
+      const response = await axiosInstance.post(
+        "/updateValidationType",
+        payload,
+        {
+          headers: {
+            ...(publicIp && { "x-client-ip": publicIp }),
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      if (error instanceof AxiosError && error.response?.data) {
+        const apiError = error.response.data;
+        throw new Error(apiError.message || "Failed to update validation type");
+      }
+      throw new Error("Failed to update validation type");
     }
   },
 };

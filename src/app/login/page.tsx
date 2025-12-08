@@ -8,6 +8,7 @@ import {
   Link,
   Alert,
   useTheme,
+  CircularProgress,
 } from "@mui/material";
 import { Email, Lock } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
@@ -31,6 +32,7 @@ export default function LoginPage() {
 
   const handleInputChange = (field: keyof LoginFormData, value: string) => {
     const sanitizedValue = sanitizeInput(value);
+
     setFormData((prev) => ({ ...prev, [field]: sanitizedValue }));
 
     if (errors[field]) {
@@ -39,37 +41,37 @@ export default function LoginPage() {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    console.log("handleSubmit called");
     e.preventDefault();
     setIsLoading(true);
 
     const validation = validateLoginForm(formData);
-    console.log("Validation result:", validation);
     if (!validation.isValid) {
-      console.log("Validation errors:", validation.errors);
       setErrors(validation.errors);
       setIsLoading(false);
       return;
     }
 
     try {
-      console.log("Form Data Submitted:", formData);
       const encryptedPassword = encryptPassword(formData.password);
-      console.log("Encrypted Password:", encryptedPassword);
       const response = await authService.login({
         ...formData,
         password: encryptedPassword,
       });
-      console.log("Login response:", response);
       if (response && response?.data?.token) {
         document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
         localStorage.setItem("auth-token", response?.data?.token);
+        sessionStorage.setItem("successMessage", "Login successful!");
         navigate.push("/dashboard");
       } else {
         throw new Error("Login failed: No token received");
       }
     } catch (error) {
-      setErrors({ general: "Login failed. Please try again." });
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Login failed. Please try again.";
+
+      setErrors({ general: errorMessage });
     } finally {
       setIsLoading(false);
     }
@@ -102,124 +104,132 @@ export default function LoginPage() {
         },
       }}
     >
-      <Container maxWidth="sm" sx={{ position: "relative", zIndex: 1 }}>
-        <Paper
-          elevation={4}
-          sx={{
-            p: { xs: 3, md: 5 },
-            borderRadius: theme.shape.borderRadius,
-            background: theme.palette.global.colors.background.paper,
-            backdropFilter: "blur(10px)",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
-            border: `1px solid ${theme.palette.global.colors.border.light}`,
-          }}
-        >
-          <Box sx={{ textAlign: "center", mb: 4 }}>
-            <Typography
-              variant="h4"
-              component="h1"
-              sx={{
-                mb: 1,
-                color: theme.palette.global.colors.text.primary,
-                fontWeight: "bold",
-                fontSize: { xs: "1.75rem", md: "2.125rem" },
-              }}
-            >
-              Login
-            </Typography>
-
-            <Typography
-              variant="body1"
-              sx={{
-                color: theme.palette.global.colors.text.secondary,
-                maxWidth: "600px",
-                mx: "auto",
-                lineHeight: 1.6,
-              }}
-            >
-              Sign in to your organization account to continue
-            </Typography>
-          </Box>
-
-          {errors.general && (
-            <Alert severity="error" sx={{ mb: 3 }}>
-              {errors.general}
-            </Alert>
-          )}
-
-          <form onSubmit={handleSubmit}>
-            <BaseTextField
-              label="Email Address"
-              type="email"
-              value={formData.email}
-              onChange={(value: string) => handleInputChange("email", value)}
-              error={errors.email}
-              disabled={isLoading}
-              icon={
-                <Email
-                  sx={{ color: theme.palette.global.colors.icon.primary }}
-                />
-              }
-            />
-
-            <PasswordField
-              label="Password"
-              type={showPassword ? "text" : "password"}
-              value={formData.password}
-              onChange={(value: string) => handleInputChange("password", value)}
-              error={errors.password}
-              disabled={isLoading}
-              icon={
-                <Lock
-                  sx={{ color: theme.palette.global.colors.icon.primary }}
-                />
-              }
-              showPassword={showPassword}
-              onTogglePassword={() => setShowPassword(!showPassword)}
-            />
-
-            <CustomButton
-              type="submit"
-              variant="primary"
-              fullWidth
-              disabled={isLoading}
-              sx={{
-                py: 1.5,
-                background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
-                fontSize: "1rem",
-                fontWeight: 600,
-                "&:hover": {
-                  background: `linear-gradient(45deg, ${theme.palette.global.colors.button.hoverGradient} 0%, ${theme.palette.global.colors.button.hoverGradientSecondary} 100%)`,
-                },
-              }}
-            >
-              {isLoading ? "Signing in..." : "Sign In"}
-            </CustomButton>
-
-            <Box sx={{ mt: 3, textAlign: "center" }}>
+      {isLoading ? (
+        <Box>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <Container maxWidth="sm" sx={{ position: "relative", zIndex: 1 }}>
+          <Paper
+            elevation={4}
+            sx={{
+              p: { xs: 3, md: 5 },
+              borderRadius: theme.shape.borderRadius,
+              background: theme.palette.global.colors.background.paper,
+              backdropFilter: "blur(10px)",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+              border: `1px solid ${theme.palette.global.colors.border.light}`,
+            }}
+          >
+            <Box sx={{ textAlign: "center", mb: 4 }}>
               <Typography
-                variant="body2"
-                sx={{ color: theme.palette.global.colors.text.secondary }}
+                variant="h4"
+                component="h1"
+                sx={{
+                  mb: 1,
+                  color: theme.palette.global.colors.text.primary,
+                  fontWeight: "bold",
+                  fontSize: { xs: "1.75rem", md: "2.125rem" },
+                }}
               >
-                Don't have an account?{" "}
-                <Link
-                  href="/register"
-                  sx={{
-                    color: theme.palette.global.colors.text.primary,
-                    fontWeight: 500,
-                    textDecoration: "none",
-                    "&:hover": {
-                      textDecoration: "underline",
-                    },
-                  }}
-                >
-                  Register here
-                </Link>
+                Login
+              </Typography>
+
+              <Typography
+                variant="body1"
+                sx={{
+                  color: theme.palette.global.colors.text.secondary,
+                  maxWidth: "600px",
+                  mx: "auto",
+                  lineHeight: 1.6,
+                }}
+              >
+                Sign in to your organization account to continue
               </Typography>
             </Box>
-          </form>
-        </Paper>
-      </Container>
+
+            {errors.general && (
+              <Alert severity="error" sx={{ mb: 3 }}>
+                {errors.general}
+              </Alert>
+            )}
+
+            <form onSubmit={handleSubmit}>
+              <BaseTextField
+                label="Email Address"
+                type="email"
+                value={formData.email}
+                onChange={(value: string) => handleInputChange("email", value)}
+                error={errors.email}
+                disabled={isLoading}
+                icon={
+                  <Email
+                    sx={{ color: theme.palette.global.colors.icon.primary }}
+                  />
+                }
+              />
+
+              <PasswordField
+                label="Password"
+                type={showPassword ? "text" : "password"}
+                value={formData.password}
+                onChange={(value: string) =>
+                  handleInputChange("password", value)
+                }
+                error={errors.password}
+                disabled={isLoading}
+                icon={
+                  <Lock
+                    sx={{ color: theme.palette.global.colors.icon.primary }}
+                  />
+                }
+                showPassword={showPassword}
+                onTogglePassword={() => setShowPassword(!showPassword)}
+              />
+
+              <CustomButton
+                type="submit"
+                variant="primary"
+                fullWidth
+                disabled={isLoading}
+                sx={{
+                  py: 1.5,
+                  background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
+                  fontSize: "1rem",
+                  fontWeight: 600,
+                  "&:hover": {
+                    background: `linear-gradient(45deg, ${theme.palette.global.colors.button.hoverGradient} 0%, ${theme.palette.global.colors.button.hoverGradientSecondary} 100%)`,
+                  },
+                }}
+              >
+                {isLoading ? "Signing in..." : "Sign In"}
+              </CustomButton>
+
+              <Box sx={{ mt: 3, textAlign: "center" }}>
+                <Typography
+                  variant="body2"
+                  sx={{ color: theme.palette.global.colors.text.secondary }}
+                >
+                  Don't have an account?{" "}
+                  <Link
+                    href="/register"
+                    sx={{
+                      color: theme.palette.global.colors.text.primary,
+                      fontWeight: 500,
+                      textDecoration: "none",
+                      "&:hover": {
+                        textDecoration: "underline",
+                      },
+                    }}
+                  >
+                    Register here
+                  </Link>
+                </Typography>
+              </Box>
+            </form>
+          </Paper>
+        </Container>
+      )}
     </Box>
   );
 }

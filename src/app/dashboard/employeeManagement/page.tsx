@@ -22,6 +22,7 @@ import {
   SelectChangeEvent,
   Button,
   CircularProgress,
+  Modal,
 } from "@mui/material";
 import {
   Person as PersonIcon,
@@ -31,11 +32,15 @@ import {
 } from "@mui/icons-material";
 import { useTheme } from "@mui/material/styles";
 import ReactWebcam from "react-webcam";
+import { toast, ToastContainer } from "react-toastify";
 
-import { encryptPassword } from "@/utils";
+import { encryptPassword, validateRegistrationField } from "@/utils";
 import { CustomTable, CustomButton, DashboardLayout } from "@/components";
 import { Employee, TableColumn } from "@/types/common.types";
 import { authService } from "@/services/auth";
+import MapPicker from "@/components/mapPicker/MapPicker";
+import useUserLocation from "@/hooks/common/useUserLocation";
+import getPublicIp from "@/utils/getPublicIp";
 
 function base64ToFile(base64: string, filename: string): File {
   const arr = base64.split(",");
@@ -58,11 +63,10 @@ function isValidName(name: string) {
 
 export default function EmployeeManagementPage() {
   const theme = useTheme();
+  const userLocation = useUserLocation();
+
   const [employees, setEmployees] = useState<Employee[]>([]);
-  const [snackbar, setSnackbar] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">(
-    "success"
-  );
+
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [cameraDialogOpen, setCameraDialogOpen] = useState(false);
   const [newEmployee, setNewEmployee] = useState({
@@ -70,8 +74,12 @@ export default function EmployeeManagementPage() {
     email: "",
     password: "",
     roleId: "",
-    dailyWorkHours: 0,
+    dailyWorkHours: "",
+    validationType: "none",
+    latitude: null as number | null,
+    longitude: null as number | null,
   });
+
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [roles, setRoles] = useState<{ id: string; title: string }[]>([]);
   const [isLoadingRoles, setIsLoadingRoles] = useState(false);
@@ -82,10 +90,13 @@ export default function EmployeeManagementPage() {
   const [errors, setErrors] = useState({
     name: "",
     email: "",
+    password: "",
+    dailyWorkHours: "",
     startDate: "",
     endDate: "",
+    geofenceRadius: "",
   });
-
+  const [geofenceRadius, setGeofenceRadius] = useState<string>("");
   const webcamRef = useRef<any>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -114,10 +125,15 @@ export default function EmployeeManagementPage() {
       ),
     },
   ];
+  const validationTypes = [
+    { id: "none", title: "None" },
+    { id: "geofence", title: "Geofence" },
+    { id: "ip", title: "IP" },
+  ];
 
   const handleDelete = (emp: Employee) => {
     setEmployees((prev) => prev.filter((e) => e.id !== emp.id));
-    setSnackbar("Employee deleted");
+    toast.success("Employee deleted");
   };
   const handleAddDialogOpen = () => {
     setNewEmployee({
@@ -125,25 +141,99 @@ export default function EmployeeManagementPage() {
       email: "",
       password: "",
       roleId: "",
-      dailyWorkHours: 0,
+      dailyWorkHours: "",
+      validationType: "none",
+      latitude: null as number | null,
+      longitude: null as number | null,
     });
     setAddDialogOpen(true);
   };
 
   const handleAddDialogClose = () => {
     setAddDialogOpen(false);
+
+    setGeofenceRadius("");
+    setNewEmployee((prev) => ({
+      ...prev,
+      latitude: null,
+      longitude: null,
+      validationType: "none",
+    }));
   };
 
   const handleTextFieldChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    if (name === "dailyWorkHours") {
+      if (/^\d*\.?\d{0,3}$/.test(value)) {
+        setNewEmployee((prev) => ({
+          ...prev,
+          dailyWorkHours: value,
+        }));
+
+        const num = Number(value);
+        let errorMessage = "";
+        if (!value) errorMessage = "Work hours are required";
+        else if (num <= 0) errorMessage = "Hours must be greater than 0";
+        else if (num > 12) errorMessage = "Hours cannot exceed 12";
+
+        setErrors((prev) => ({
+          ...prev,
+          dailyWorkHours: errorMessage,
+        }));
+      }
+      return;
+    }
+
+    if (name === "password") {
+      const fieldError = validateRegistrationField("password", value);
+
+      setErrors((prev) => ({
+        ...prev,
+        password: fieldError || "",
+      }));
+    }
+
     setNewEmployee((prev) => ({
       ...prev,
-      [name]: name === "dailyWorkHours" ? Number(value) : value,
+      [name]: value,
     }));
   };
 
   const handleSelectChange = (e: SelectChangeEvent<string>) => {
     const { name, value } = e.target;
+
+    if (value === "geofence") {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            setNewEmployee((prev) => ({
+              ...prev,
+              latitude,
+              longitude,
+              validationType: value,
+            }));
+          },
+          (error) => {
+            toast.error("Location permission denied or unavailable.");
+            setNewEmployee((prev) => ({
+              ...prev,
+              validationType: "none",
+              latitude: null,
+              longitude: null,
+            }));
+          }
+        );
+      } else {
+        toast.error("Geolocation is not supported by your browser.");
+
+        setNewEmployee((prev) => ({
+          ...prev,
+          validationType: "none",
+        }));
+      }
+      return;
+    }
 
     if (value === "__add_new__") {
       setShowAddRoleInput(true);
@@ -161,13 +251,6 @@ export default function EmployeeManagementPage() {
   const handleCameraDialogClose = () => {
     setCameraDialogOpen(false);
     setCapturedImage(null);
-    setNewEmployee({
-      name: "",
-      email: "",
-      password: "",
-      roleId: "",
-      dailyWorkHours: 0,
-    });
   };
 
   const capturePhoto = useCallback(() => {
@@ -188,11 +271,11 @@ export default function EmployeeManagementPage() {
       setEmployees(
         (response || []).map((emp: any) => ({
           ...emp,
-          role: emp.role?.title || "",
+          role: emp.role || "",
         }))
       );
     } catch (error) {
-      setSnackbar("Failed to load employees");
+      toast.error("Failed to load employees");
     } finally {
       setIsLoadingEmployees(false);
     }
@@ -212,7 +295,7 @@ export default function EmployeeManagementPage() {
       }
     } catch (error) {
       console.error("Error fetching roles:", error);
-      setSnackbar("Failed to load roles. Please try again.");
+      toast.error("Failed to load roles. Please try again.");
     } finally {
       setIsLoadingRoles(false);
     }
@@ -220,7 +303,8 @@ export default function EmployeeManagementPage() {
 
   const handleAddRole = async () => {
     if (!newRole.trim()) {
-      setSnackbar("Please enter a role name");
+      toast.error("Please enter a role name");
+
       return;
     }
 
@@ -228,24 +312,23 @@ export default function EmployeeManagementPage() {
       const response = await authService.addRole(newRole);
       if (response.data && response.data.title) {
         setShowAddRoleInput(false);
-        console.log("Role added successfully:", response.data.role);
         try {
           const result = await authService.getRoles();
           if (result.data && Array.isArray(result.data.data)) {
             setRoles(result.data.data);
+            toast.success("Role added successfully!");
           }
         } catch (error) {
           console.error("Error fetching updated roles:", error);
         }
         setNewRole("");
-        setSnackbar("Role added successfully!");
       } else {
         console.error("Invalid response structure:", response);
-        setSnackbar("Failed to add role. Invalid response.");
+        toast.error("Failed to add role. Invalid response.");
       }
     } catch (error) {
       console.error("Error adding role:", error);
-      setSnackbar("Failed to add role. Please try again.");
+      toast.error("Failed to add role. Please try again.");
     }
   };
 
@@ -260,56 +343,145 @@ export default function EmployeeManagementPage() {
       !newEmployee.email ||
       !newEmployee.password ||
       !newEmployee.roleId ||
-      !newEmployee.dailyWorkHours
+      !newEmployee.dailyWorkHours ||
+      !newEmployee.validationType
     ) {
-      setSnackbar("Please fill all fields before proceeding.");
-      setSnackbarSeverity("error");
+      toast.error("Please fill all fields before proceeding.");
+
       return;
     }
-    setAddDialogOpen(false);
+    if (
+      newEmployee.validationType === "geofence" &&
+      (newEmployee.latitude === null || newEmployee.longitude === null)
+    ) {
+      toast.error("Please select a location for geofence validation.");
+      return;
+    }
     handleCameraDialogOpen();
   };
 
   const handleFinish = async () => {
+    const {
+      name,
+      email,
+      password,
+      roleId,
+      dailyWorkHours,
+      validationType,
+      latitude,
+      longitude,
+    } = newEmployee;
+
     if (!capturedImage) {
-      setSnackbar("Please capture a photo first.");
+      toast.info("Please capture a photo first.");
       return;
     }
     if (
-      !newEmployee.name ||
-      !newEmployee.email ||
-      !newEmployee.password ||
-      !newEmployee.roleId ||
-      !newEmployee.dailyWorkHours
+      !name ||
+      !email ||
+      !password ||
+      !roleId ||
+      !dailyWorkHours ||
+      !validationType
     ) {
-      setSnackbar("Please fill all fields");
+      toast.error("Please fill all fields");
+
       return;
     }
+    if (validationType === "geofence") {
+      if (latitude === null || longitude === null) {
+        toast.error("Please select a location for geofence validation.");
+
+        return;
+      }
+      const radiusNumber = Number(geofenceRadius);
+      if (!radiusNumber || radiusNumber <= 0) {
+        toast.error("Please enter a valid radius for geofence validation.");
+
+        return;
+      }
+    }
+
+    if (validationType === "ip") {
+      const publicIp = await getPublicIp();
+
+      if (
+        !publicIp ||
+        publicIp === "unknown" ||
+        publicIp === "undefined" ||
+        publicIp === null
+      ) {
+        toast.error("IP is found.");
+
+        return;
+      }
+    }
+
+    const hoursNumber = Number(newEmployee.dailyWorkHours);
+
+    // Check if valid number
+    if (isNaN(hoursNumber)) {
+      toast.error("Enter a valid number for working hours.");
+      return;
+    }
+
+    // Prevent zero
+    if (hoursNumber === 0) {
+      toast.error("Working hours cannot be 0.");
+      return;
+    }
+
+    // Max 12 hours
+    if (hoursNumber > 12) {
+      toast.error("Working hours cannot be greater than 12.");
+
+      return;
+    }
+
     setLoading(true);
     try {
       const encryptedPassword = encryptPassword(newEmployee.password);
-      console.log("add emp====", newEmployee);
-      const response = await authService.addEmployee({
-        ...newEmployee,
+      const payload: any = {
+        name,
+        email,
         password: encryptedPassword,
-      });
+        roleId,
+        dailyWorkHours: Number(dailyWorkHours),
+        validationType,
+      };
+
+      if (validationType === "geofence") {
+        payload.geofence = {
+          latitude,
+          longitude,
+          radius: Number(geofenceRadius),
+        };
+      }
+
+      const response = await authService.addEmployee(payload);
+
       const userId =
         response?.userId || response?.data?.id || response?.data?._id;
       if (!userId) {
-        setSnackbar("Failed to get user ID after adding employee.");
+        toast.error("Failed to get user ID after adding employee.");
+
         return;
       }
       const imageFile = base64ToFile(capturedImage, "employee-photo.jpg");
       await authService.uploadPhoto(imageFile, userId);
-      setSnackbar("Employee and photo registered successfully!");
-      setSnackbarSeverity("success");
+      toast.success("Employee and photo registered successfully!");
+
       fetchEmployees();
-      setTimeout(() => {
+      if (response?.userId) {
+        setAddDialogOpen(false);
         handleCameraDialogClose();
-      }, 200);
+      }
     } catch (error) {
-      setSnackbar("Failed to register employee. Please try again.");
-      setSnackbarSeverity("error");
+      const message =
+        error?.response?.data?.detail ||
+        error?.message ||
+        "Failed to register employee. Please try again.";
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -317,12 +489,24 @@ export default function EmployeeManagementPage() {
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setNewEmployee((prev) => ({ ...prev, name: value }));
+    const fieldError = validateRegistrationField("adminName", value);
     setErrors((prev) => ({
       ...prev,
-      name: isValidName(value) ? "" : "Name must be at least 2 characters",
+      name: fieldError || "",
     }));
+    setNewEmployee((prev) => ({ ...prev, name: value }));
   };
+
+  function validateDailyWorkHours(value: string) {
+    const num = Number(value);
+
+    if (!value) return "Work hours are required";
+    if (isNaN(num)) return "Enter a valid number";
+    if (num <= 0) return "Hours must be greater than 0";
+    if (num > 12) return "Hours cannot exceed 12";
+
+    return "";
+  }
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -331,6 +515,60 @@ export default function EmployeeManagementPage() {
       ...prev,
       email: isValidEmail(value) ? "" : "Enter a valid email address",
     }));
+  };
+
+  const handleRadiusChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setGeofenceRadius(value);
+
+    let errorMessage = "";
+    const num = Number(value);
+    if (!value) errorMessage = "Radius is required";
+    else if (isNaN(num)) errorMessage = "Enter a valid number";
+    else if (num <= 0) errorMessage = "Radius must be greater than 0";
+
+    setErrors((prev) => ({ ...prev, geofenceRadius: errorMessage }));
+  };
+
+  const isNextDisabled = () => {
+    const {
+      name,
+      email,
+      password,
+      roleId,
+      dailyWorkHours,
+      validationType,
+      latitude,
+      longitude,
+    } = newEmployee;
+    // Check if any required field is empty
+    if (
+      !name ||
+      !email ||
+      !password ||
+      !roleId ||
+      !dailyWorkHours ||
+      !validationType
+    ) {
+      return true;
+    }
+
+    if (
+      validationType === "geofence" &&
+      (latitude === null || longitude === null)
+    ) {
+      return true;
+    }
+
+    if (
+      errors.name ||
+      errors.email ||
+      errors.dailyWorkHours ||
+      errors.geofenceRadius
+    )
+      return true;
+
+    return false;
   };
 
   return (
@@ -419,7 +657,12 @@ export default function EmployeeManagementPage() {
         {/* Add Employee Dialog */}
         <Dialog
           open={addDialogOpen}
-          onClose={handleAddDialogClose}
+          onClose={(event, reason) => {
+            if (reason === "backdropClick" || reason === "escapeKeyDown") {
+              return;
+            }
+            handleAddDialogClose();
+          }}
           maxWidth="sm"
           fullWidth
         >
@@ -442,7 +685,14 @@ export default function EmployeeManagementPage() {
                 error={!!errors.name}
                 helperText={errors.name}
                 required
-                sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
+                sx={{
+                  "& .MuiOutlinedInput-root": { borderRadius: 2 },
+                  "& input:-webkit-autofill": {
+                    WebkitBoxShadow: "0 0 0 1000px white inset !important",
+                    WebkitTextFillColor: "inherit !important",
+                    caretColor: "inherit !important",
+                  },
+                }}
               />
               <TextField
                 label="Email"
@@ -454,7 +704,14 @@ export default function EmployeeManagementPage() {
                 helperText={errors.email}
                 required
                 type="email"
-                sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
+                sx={{
+                  "& .MuiOutlinedInput-root": { borderRadius: 2 },
+                  "& input:-webkit-autofill": {
+                    WebkitBoxShadow: "0 0 0 1000px white inset !important",
+                    WebkitTextFillColor: "inherit !important",
+                    caretColor: "inherit !important",
+                  },
+                }}
               />
               <FormControl fullWidth required key={roles.length}>
                 <InputLabel>Role</InputLabel>
@@ -529,21 +786,114 @@ export default function EmployeeManagementPage() {
                 name="password"
                 value={newEmployee.password}
                 onChange={handleTextFieldChange}
+                error={!!errors.password}
+                helperText={errors.password}
                 fullWidth
                 required
                 type="password"
                 sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
               />
               <TextField
-                label="working Hours"
+                label="Working Hours"
                 name="dailyWorkHours"
                 value={newEmployee.dailyWorkHours}
                 onChange={handleTextFieldChange}
                 fullWidth
                 required
+                error={!!errors.dailyWorkHours}
+                helperText={errors.dailyWorkHours}
                 type="text"
-                sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
+                sx={{
+                  "& .MuiOutlinedInput-root": { borderRadius: 2 },
+                  "& input:-webkit-autofill": {
+                    WebkitBoxShadow: "0 0 0 1000px white inset !important",
+                    WebkitTextFillColor: "inherit !important",
+                    caretColor: "inherit !important",
+                  },
+                }}
               />
+
+              <FormControl fullWidth sx={{ mt: 2 }}>
+                <InputLabel>Validation Type</InputLabel>
+                <Select
+                  name="validationType"
+                  value={newEmployee.validationType}
+                  label="Validation Type"
+                  onChange={handleSelectChange}
+                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
+                >
+                  {validationTypes.map((type) => (
+                    <MenuItem key={type.id} value={type.id}>
+                      {type.title}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              {newEmployee.validationType === "geofence" && userLocation && (
+                <Box
+                  sx={{
+                    width: "100%",
+                    borderRadius: 2,
+                    overflow: "hidden",
+                    mt: 2,
+                  }}
+                >
+                  <Typography variant="subtitle1" sx={{ mb: 1 }}>
+                    Select Geofence Location
+                  </Typography>
+
+                  {/* Radius Input */}
+                  <TextField
+                    label="Radius (meters)"
+                    type="number"
+                    value={geofenceRadius}
+                    onChange={handleRadiusChange}
+                    error={!!errors.geofenceRadius}
+                    helperText={errors.geofenceRadius}
+                    fullWidth
+                    sx={{ mb: 2 }}
+                    InputProps={{ inputProps: { min: 0 } }}
+                  />
+
+                  <Box
+                    sx={{
+                      width: "100%",
+                      height: 300,
+                      borderRadius: 2,
+                      overflow: "hidden",
+                    }}
+                  >
+                    <MapPicker
+                      zoom={15}
+                      radius={Number(geofenceRadius)}
+                      onPointsChange={(points) => {
+                        if (points && points.length > 0) {
+                          const p = points[0];
+                          setNewEmployee((prev) => ({
+                            ...prev,
+                            latitude: p.lat,
+                            longitude: p.lng,
+                          }));
+                        }
+                      }}
+                    />
+                  </Box>
+
+                  <Typography variant="body2" sx={{ mt: 1 }}>
+                    Selected Coordinates:{" "}
+                    {newEmployee.latitude != null &&
+                    newEmployee.longitude != null
+                      ? `${newEmployee.latitude.toFixed(
+                          6
+                        )}, ${newEmployee.longitude.toFixed(6)}`
+                      : "Click the map to choose a location"}
+                  </Typography>
+                  <Typography variant="body2" sx={{ mt: 0.5 }}>
+                    Radius: {geofenceRadius} meters
+                  </Typography>
+                </Box>
+              )}
             </Stack>
           </DialogContent>
           <DialogActions sx={{ p: 3, pt: 1 }}>
@@ -559,6 +909,7 @@ export default function EmployeeManagementPage() {
             </CustomButton>
             <CustomButton
               variant="primary"
+              disabled={isNextDisabled()}
               onClick={handleAddEmployeeDialog}
               sx={{
                 px: 3,
@@ -572,31 +923,39 @@ export default function EmployeeManagementPage() {
         </Dialog>
 
         {/* Camera Dialog */}
-        <Dialog
-          open={cameraDialogOpen}
-          onClose={handleCameraDialogClose}
-          maxWidth="md"
-          fullWidth
-          PaperProps={{
-            sx: { borderRadius: 3 },
-          }}
-        >
-          <DialogTitle sx={{ pb: 1 }}>
+        <Modal open={cameraDialogOpen} onClose={handleCameraDialogClose}>
+          <Box
+            sx={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "100%",
+              maxWidth: 600,
+              bgcolor: "background.paper",
+              borderRadius: 3,
+              boxShadow: 24,
+              p: 3,
+            }}
+          >
+            {/* Header */}
             <Box
               sx={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                mb: 2,
               }}
             >
               <Box>
-                <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                <Typography variant="h6" fontWeight={600}>
                   Employee Photo Capture
                 </Typography>
-                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                <Typography variant="body2" color="text.secondary">
                   Take a photo for {newEmployee.name}
                 </Typography>
               </Box>
+
               <Button
                 onClick={handleCameraDialogClose}
                 sx={{ minWidth: "auto", p: 1 }}
@@ -604,8 +963,8 @@ export default function EmployeeManagementPage() {
                 <CloseIcon />
               </Button>
             </Box>
-          </DialogTitle>
-          <DialogContent>
+
+            {/* Content */}
             <Box
               sx={{
                 display: "flex",
@@ -626,9 +985,6 @@ export default function EmployeeManagementPage() {
                       bgcolor: "grey.100",
                       borderRadius: 2,
                       overflow: "hidden",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
                     }}
                   >
                     <ReactWebcam
@@ -649,17 +1005,13 @@ export default function EmployeeManagementPage() {
                       }}
                     />
                   </Box>
+
                   <CustomButton
                     variant="primary"
                     size="large"
                     startIcon={<PhotoCamera />}
                     onClick={capturePhoto}
-                    sx={{
-                      px: 4,
-                      py: 1.5,
-                      borderRadius: 2,
-                      fontSize: 16,
-                    }}
+                    sx={{ px: 4, py: 1.5, borderRadius: 2, fontSize: 16 }}
                   >
                     Capture Photo
                   </CustomButton>
@@ -689,49 +1041,30 @@ export default function EmployeeManagementPage() {
                   </Box>
 
                   <Stack direction="row" spacing={2}>
-                    <CustomButton
-                      variant="outlined"
-                      onClick={retakePhoto}
-                      sx={{
-                        px: 3,
-                        py: 1,
-                        borderRadius: 2,
-                      }}
-                    >
+                    <CustomButton variant="outlined" onClick={retakePhoto}>
                       Retake Photo
                     </CustomButton>
-                    <CustomButton
-                      variant="primary"
-                      onClick={handleFinish}
-                      sx={{
-                        px: 3,
-                        py: 1,
-                        borderRadius: 2,
-                      }}
-                    >
+
+                    <CustomButton variant="primary" onClick={handleFinish}>
                       Finish
                     </CustomButton>
                   </Stack>
                 </>
               )}
             </Box>
-          </DialogContent>
-        </Dialog>
+          </Box>
+        </Modal>
 
-        <Snackbar
-          open={!!snackbar}
-          autoHideDuration={4000}
-          onClose={() => setSnackbar("")}
-          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        >
-          <Alert
-            onClose={() => setSnackbar("")}
-            severity={snackbarSeverity}
-            sx={{ width: "100%" }}
-          >
-            {snackbar}
-          </Alert>
-        </Snackbar>
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          pauseOnHover
+          draggable
+          theme="colored"
+        />
       </Container>
 
       <canvas ref={canvasRef} style={{ display: "none" }} />

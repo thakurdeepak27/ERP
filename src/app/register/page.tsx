@@ -8,6 +8,7 @@ import {
   Link,
   Alert,
   useTheme,
+  CircularProgress,
 } from "@mui/material";
 import { Business, Person, Email, Lock, LocationOn } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
@@ -67,8 +68,6 @@ export default function RegisterPage() {
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
-      console.log("handleSubmit is calling");
-      console.log("formData===", formData);
       e.preventDefault();
       setIsLoading(true);
 
@@ -85,7 +84,6 @@ export default function RegisterPage() {
         const encryptedConfirmPassword = encryptPassword(
           formData.confirmPassword
         );
-        console.log("encryptedPassword===", encryptedPassword);
         const response = await authService.register({
           ...formData,
           password: encryptedPassword,
@@ -94,13 +92,19 @@ export default function RegisterPage() {
         if (response && response?.data?.token) {
           document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
           localStorage.setItem("auth-token", response?.data?.token);
+          sessionStorage.setItem("successMessage", "Registration successful!");
           navigate.push("/dashboard");
+          return;
         } else {
           throw new Error("Registration failed: No token received");
         }
       } catch (error) {
-        setErrors({ general: "Registration failed. Please try again." });
-      } finally {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Registration failed. Please try again.";
+
+        setErrors({ general: errorMessage });
         setIsLoading(false);
       }
     },
@@ -132,222 +136,230 @@ export default function RegisterPage() {
         },
       }}
     >
-      <Container maxWidth="sm" sx={{ position: "relative", zIndex: 1 }}>
-        <Paper
-          elevation={4}
-          sx={{
-            p: { xs: 3, md: 5 },
-            borderRadius: theme.shape.borderRadius,
-            background: theme.palette.global.colors.background.paper,
-            backdropFilter: "blur(10px)",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
-            border: `1px solid ${theme.palette.global.colors.border.light}`,
-          }}
-        >
-          <Box sx={{ textAlign: "center", mb: 4 }}>
-            <Typography
-              variant="h4"
-              component="h1"
-              sx={{
-                mb: 1,
-                color: theme.palette.global.colors.text.primary,
-                fontWeight: "bold",
-                fontSize: { xs: "1.75rem", md: "2.125rem" },
-              }}
-            >
-              Organization Registration
-            </Typography>
-
-            <Typography
-              variant="body1"
-              sx={{
-                color: theme.palette.global.colors.text.secondary,
-                maxWidth: "600px",
-                mx: "auto",
-                lineHeight: 1.6,
-              }}
-            >
-              Create your organization account to get started with our platform
-            </Typography>
-          </Box>
-
-          {errors.general && (
-            <Alert severity="error" sx={{ mb: 3 }}>
-              {errors.general}
-            </Alert>
-          )}
-
-          <form onSubmit={handleSubmit}>
-            {/* Admin Details Section */}
-            <FormSection
-              title="Admin Details"
-              icon={<Person sx={{ fontSize: 20 }} />}
-            >
-              <BaseTextField
-                label="Organization Admin Name"
-                value={formData.adminName}
-                onChange={(value: string) =>
-                  handleInputChange("adminName", value)
-                }
-                error={errors.adminName}
-                disabled={isLoading}
-                icon={
-                  <Person
-                    sx={{ color: theme.palette.global.colors.icon.primary }}
-                  />
-                }
-              />
-
-              <BaseTextField
-                label="Organization Admin Email"
-                value={formData.adminEmail}
-                onChange={(value: string) =>
-                  handleInputChange("adminEmail", value)
-                }
-                error={errors.adminEmail}
-                disabled={isLoading}
-                type="email"
-                icon={
-                  <Email
-                    sx={{ color: theme.palette.global.colors.icon.primary }}
-                  />
-                }
-              />
-
-              <PasswordField
-                label="Password"
-                value={formData.password}
-                onChange={(value: string) =>
-                  handleInputChange("password", value)
-                }
-                error={errors.password}
-                disabled={isLoading}
-                icon={
-                  <Lock
-                    sx={{ color: theme.palette.global.colors.icon.primary }}
-                  />
-                }
-                showPassword={showPassword}
-                onTogglePassword={() => setShowPassword(!showPassword)}
-              />
-
-              <PasswordField
-                label="Confirm Password"
-                value={formData.confirmPassword}
-                onChange={(value: string) =>
-                  handleInputChange("confirmPassword", value)
-                }
-                error={errors.confirmPassword}
-                disabled={isLoading}
-                icon={
-                  <Lock
-                    sx={{ color: theme.palette.global.colors.icon.primary }}
-                  />
-                }
-                showPassword={showConfirmPassword}
-                onTogglePassword={() =>
-                  setShowConfirmPassword(!showConfirmPassword)
-                }
-              />
-            </FormSection>
-
-            {/* Organization Details Section */}
-            <FormSection
-              title="Organization Details"
-              icon={<Business sx={{ fontSize: 20 }} />}
-            >
-              <BaseTextField
-                label="Organization Name"
-                value={formData.organizationName}
-                onChange={(value: string) =>
-                  handleInputChange("organizationName", value)
-                }
-                error={errors.organizationName}
-                disabled={isLoading}
-                icon={
-                  <Business
-                    sx={{ color: theme.palette.global.colors.icon.primary }}
-                  />
-                }
-              />
-
-              <BaseTextField
-                label="Organization Address"
-                value={formData.organizationAddress}
-                onChange={(value: string) =>
-                  handleInputChange("organizationAddress", value)
-                }
-                error={errors.organizationAddress}
-                disabled={isLoading}
-                multiline
-                rows={3}
-                icon={
-                  <LocationOn
-                    sx={{ color: theme.palette.global.colors.icon.primary }}
-                  />
-                }
-              />
-            </FormSection>
-
-            <CustomButton
-              type="submit"
-              variant="primary"
-              fullWidth
-              disabled={isLoading}
-              sx={{
-                mb: 3,
-                py: 1.5,
-                background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
-                "&:hover": {
-                  background: `linear-gradient(45deg, ${theme.palette.global.colors.button.hoverGradient} 0%, ${theme.palette.global.colors.button.hoverGradientSecondary} 100%)`,
-                  transform: "translateY(-1px)",
-                  boxShadow: "0 6px 20px rgba(26, 35, 126, 0.4)",
-                },
-                "&:disabled": {
-                  background: "#ccc",
-                  transform: "none",
-                  boxShadow: "none",
-                },
-                transition: "all 0.3s ease",
-                boxShadow: "0 3px 12px rgba(26, 35, 126, 0.3)",
-                borderRadius: theme.shape.borderRadius,
-                textTransform: "none",
-                fontSize: "1.1rem",
-                fontWeight: "medium",
-              }}
-            >
-              {isLoading
-                ? "Creating Account..."
-                : "Create Organization Account"}
-            </CustomButton>
-
-            <Box sx={{ textAlign: "center" }}>
+      {isLoading ? (
+        <Box>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <Container maxWidth="sm" sx={{ position: "relative", zIndex: 1 }}>
+          <Paper
+            elevation={4}
+            sx={{
+              p: { xs: 3, md: 5 },
+              borderRadius: theme.shape.borderRadius,
+              background: theme.palette.global.colors.background.paper,
+              backdropFilter: "blur(10px)",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+              border: `1px solid ${theme.palette.global.colors.border.light}`,
+            }}
+          >
+            <Box sx={{ textAlign: "center", mb: 4 }}>
               <Typography
-                variant="body2"
+                variant="h4"
+                component="h1"
                 sx={{
-                  color: theme.palette.global.colors.text.secondary,
                   mb: 1,
+                  color: theme.palette.global.colors.text.primary,
+                  fontWeight: "bold",
+                  fontSize: { xs: "1.75rem", md: "2.125rem" },
                 }}
               >
-                Already have an account?{" "}
-                <Link
-                  href="/login"
-                  sx={{
-                    color: theme.palette.global.colors.text.primary,
-                    textDecoration: "none",
-                    fontWeight: "medium",
-                    "&:hover": {
-                      textDecoration: "underline",
-                    },
-                  }}
-                >
-                  Sign in here
-                </Link>
+                Organization Registration
+              </Typography>
+
+              <Typography
+                variant="body1"
+                sx={{
+                  color: theme.palette.global.colors.text.secondary,
+                  maxWidth: "600px",
+                  mx: "auto",
+                  lineHeight: 1.6,
+                }}
+              >
+                Create your organization account to get started with our
+                platform
               </Typography>
             </Box>
-          </form>
-        </Paper>
-      </Container>
+
+            {errors.general && (
+              <Alert severity="error" sx={{ mb: 3 }}>
+                {errors.general}
+              </Alert>
+            )}
+
+            <form onSubmit={handleSubmit}>
+              {/* Admin Details Section */}
+              <FormSection
+                title="Admin Details"
+                icon={<Person sx={{ fontSize: 20 }} />}
+              >
+                <BaseTextField
+                  label="Organization Admin Name"
+                  value={formData.adminName}
+                  onChange={(value: string) =>
+                    handleInputChange("adminName", value)
+                  }
+                  error={errors.adminName}
+                  disabled={isLoading}
+                  icon={
+                    <Person
+                      sx={{ color: theme.palette.global.colors.icon.primary }}
+                    />
+                  }
+                />
+
+                <BaseTextField
+                  label="Organization Admin Email"
+                  value={formData.adminEmail}
+                  onChange={(value: string) =>
+                    handleInputChange("adminEmail", value)
+                  }
+                  error={errors.adminEmail}
+                  disabled={isLoading}
+                  type="email"
+                  icon={
+                    <Email
+                      sx={{ color: theme.palette.global.colors.icon.primary }}
+                    />
+                  }
+                />
+
+                <PasswordField
+                  label="Password"
+                  value={formData.password}
+                  onChange={(value: string) =>
+                    handleInputChange("password", value)
+                  }
+                  error={errors.password}
+                  disabled={isLoading}
+                  icon={
+                    <Lock
+                      sx={{ color: theme.palette.global.colors.icon.primary }}
+                    />
+                  }
+                  showPassword={showPassword}
+                  onTogglePassword={() => setShowPassword(!showPassword)}
+                />
+
+                <PasswordField
+                  label="Confirm Password"
+                  value={formData.confirmPassword}
+                  onChange={(value: string) =>
+                    handleInputChange("confirmPassword", value)
+                  }
+                  error={errors.confirmPassword}
+                  disabled={isLoading}
+                  icon={
+                    <Lock
+                      sx={{ color: theme.palette.global.colors.icon.primary }}
+                    />
+                  }
+                  showPassword={showConfirmPassword}
+                  onTogglePassword={() =>
+                    setShowConfirmPassword(!showConfirmPassword)
+                  }
+                />
+              </FormSection>
+
+              {/* Organization Details Section */}
+              <FormSection
+                title="Organization Details"
+                icon={<Business sx={{ fontSize: 20 }} />}
+              >
+                <BaseTextField
+                  label="Organization Name"
+                  value={formData.organizationName}
+                  onChange={(value: string) =>
+                    handleInputChange("organizationName", value)
+                  }
+                  error={errors.organizationName}
+                  disabled={isLoading}
+                  icon={
+                    <Business
+                      sx={{ color: theme.palette.global.colors.icon.primary }}
+                    />
+                  }
+                />
+
+                <BaseTextField
+                  label="Organization Address"
+                  value={formData.organizationAddress}
+                  onChange={(value: string) =>
+                    handleInputChange("organizationAddress", value)
+                  }
+                  error={errors.organizationAddress}
+                  disabled={isLoading}
+                  multiline
+                  minRows={1}
+                  maxRows={4}
+                  icon={
+                    <LocationOn
+                      sx={{ color: theme.palette.global.colors.icon.primary }}
+                    />
+                  }
+                />
+              </FormSection>
+
+              <CustomButton
+                type="submit"
+                variant="primary"
+                fullWidth
+                disabled={isLoading}
+                sx={{
+                  mb: 3,
+                  py: 1.5,
+                  background: `linear-gradient(45deg, ${theme.palette.global.colors.button.gradient} 0%, ${theme.palette.global.colors.button.gradientSecondary} 100%)`,
+                  "&:hover": {
+                    background: `linear-gradient(45deg, ${theme.palette.global.colors.button.hoverGradient} 0%, ${theme.palette.global.colors.button.hoverGradientSecondary} 100%)`,
+                    transform: "translateY(-1px)",
+                    boxShadow: "0 6px 20px rgba(26, 35, 126, 0.4)",
+                  },
+                  "&:disabled": {
+                    background: "#ccc",
+                    transform: "none",
+                    boxShadow: "none",
+                  },
+                  transition: "all 0.3s ease",
+                  boxShadow: "0 3px 12px rgba(26, 35, 126, 0.3)",
+                  borderRadius: theme.shape.borderRadius,
+                  textTransform: "none",
+                  fontSize: "1.1rem",
+                  fontWeight: "medium",
+                }}
+              >
+                {isLoading
+                  ? "Creating Account..."
+                  : "Create Organization Account"}
+              </CustomButton>
+
+              <Box sx={{ textAlign: "center" }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: theme.palette.global.colors.text.secondary,
+                    mb: 1,
+                  }}
+                >
+                  Already have an account?{" "}
+                  <Link
+                    href="/login"
+                    sx={{
+                      color: theme.palette.global.colors.text.primary,
+                      textDecoration: "none",
+                      fontWeight: "medium",
+                      "&:hover": {
+                        textDecoration: "underline",
+                      },
+                    }}
+                  >
+                    Sign in here
+                  </Link>
+                </Typography>
+              </Box>
+            </form>
+          </Paper>
+        </Container>
+      )}
     </Box>
   );
 }

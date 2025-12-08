@@ -1,5 +1,9 @@
-import { TextField, InputAdornment, useTheme } from "@mui/material";
-import { BaseTextFieldProps } from "@/types/register.types";
+import {
+  TextField,
+  InputAdornment,
+  useTheme,
+  BaseTextFieldProps,
+} from "@mui/material";
 
 const BaseTextField: React.FC<BaseTextFieldProps> = ({
   label,
@@ -10,15 +14,16 @@ const BaseTextField: React.FC<BaseTextFieldProps> = ({
   icon,
   type = "text",
   multiline = false,
-  rows = 1
+  minRows = 1,
+  maxRows,
 }) => {
   const theme = useTheme();
-  
+
   return (
-    <TextField 
+    <TextField
       label={label}
       type={type}
-      variant="outlined" 
+      variant="outlined"
       fullWidth
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -26,29 +31,34 @@ const BaseTextField: React.FC<BaseTextFieldProps> = ({
       helperText={error}
       disabled={disabled}
       multiline={multiline}
-      rows={rows}
+      minRows={minRows}
+      maxRows={maxRows}
       InputProps={{
         startAdornment: (
-          <InputAdornment position="start">
-            {icon}
-          </InputAdornment>
+          <InputAdornment position="start">{icon}</InputAdornment>
         ),
       }}
-      sx={{ 
+      sx={{
         mb: 2,
-        '& .MuiOutlinedInput-root': {
+        "& .MuiOutlinedInput-root": {
           borderRadius: theme.shape.borderRadius,
-          '&:hover fieldset': {
-            borderColor: theme.palette.global.colors.icon.primary,
-          },
-          '&.Mui-focused fieldset': {
-            borderColor: theme.palette.global.colors.icon.primary,
-            borderWidth: 2
-          }
         },
-      }} 
+        "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+          {
+            borderColor: "#ccc !important",
+          },
+
+        "& .MuiOutlinedInput-root.Mui-focused": {
+          boxShadow: "none !important",
+        },
+
+        "& input:-webkit-autofill": {
+          WebkitBoxShadow: "0 0 0 100px white inset !important",
+          WebkitTextFillColor: "inherit !important",
+        },
+      }}
     />
   );
 };
 
-export default BaseTextField; 
+export default BaseTextField;

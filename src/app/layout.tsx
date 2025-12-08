@@ -1,10 +1,10 @@
-import type { Metadata } from 'next';
-import { ReduxProvider } from '@/providers/ReduxProvider';
-import { ThemeProviders } from '@/components/providers/ThemeProviders';
+import type { Metadata } from "next";
+import { ReduxProvider } from "@/providers/ReduxProvider";
+import { ThemeProviders } from "@/components/providers/ThemeProviders";
 
 export const metadata: Metadata = {
-  title: 'ERP System',
-  description: 'Enterprise Resource Planning System',
+  title: "ERP System",
+  description: "Enterprise Resource Planning System",
 };
 
 export default function RootLayout({
@@ -16,11 +16,9 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <ReduxProvider>
-          <ThemeProviders>
-            {children}
-          </ThemeProviders>
+          <ThemeProviders>{children}</ThemeProviders>
         </ReduxProvider>
       </body>
     </html>
   );
-} 
+}
