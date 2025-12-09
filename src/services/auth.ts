@@ -2,7 +2,6 @@ import { AxiosError } from "axios";
 
 import { LoginFormData, RegisterFormData } from "@/types/common.types";
 import axiosInstance from "@/lib/axios/axios";
-import getPublicIp from "@/utils/getPublicIp";
 
 export const authService = {
   // Login
@@ -99,13 +98,8 @@ export const authService = {
   },
 
   addEmployee: async (data: any) => {
-    const publicIp = await getPublicIp();
     try {
-      const response = await axiosInstance.post("employees", data, {
-        headers: {
-          ...(publicIp && { "x-client-ip": publicIp }),
-        },
-      });
+      const response = await axiosInstance.post("employees", data, {});
       return response.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response?.data) {
@@ -163,20 +157,24 @@ export const authService = {
     validationType,
     radius,
     center,
+    ipAddress,
   }: {
     validationType: "ip" | "geofence" | "both" | "none";
     radius?: number;
     center?: { lat: number; lng: number };
+    ipAddress?: string;
   }) => {
-    const publicIp = await getPublicIp();
+    const publicIp = ipAddress;
 
     try {
-      // Build request body dynamically
       const payload: any = { validationType };
 
       if (validationType === "geofence" || validationType === "both") {
         payload.radius = radius;
         payload.center = center;
+      }
+      if (validationType === "ip" || validationType === "both") {
+        payload.publicIp = publicIp;
       }
       const response = await axiosInstance.post(
         "/updateValidationType",

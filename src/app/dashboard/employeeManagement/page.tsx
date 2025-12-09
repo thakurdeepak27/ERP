@@ -78,6 +78,7 @@ export default function EmployeeManagementPage() {
     validationType: "none",
     latitude: null as number | null,
     longitude: null as number | null,
+    ipAddress: "",
   });
 
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
@@ -87,6 +88,7 @@ export default function EmployeeManagementPage() {
   const [newRole, setNewRole] = useState("");
   const [isLoadingEmployees, setIsLoadingEmployees] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [publicIp, setPublicIp] = useState<string | null>(null);
   const [errors, setErrors] = useState({
     name: "",
     email: "",
@@ -95,6 +97,7 @@ export default function EmployeeManagementPage() {
     startDate: "",
     endDate: "",
     geofenceRadius: "",
+    ipAddress: "",
   });
   const [geofenceRadius, setGeofenceRadius] = useState<string>("");
   const webcamRef = useRef<any>(null);
@@ -145,6 +148,7 @@ export default function EmployeeManagementPage() {
       validationType: "none",
       latitude: null as number | null,
       longitude: null as number | null,
+      ipAddress: "",
     });
     setAddDialogOpen(true);
   };
@@ -159,6 +163,36 @@ export default function EmployeeManagementPage() {
       longitude: null,
       validationType: "none",
     }));
+  };
+
+  function isValidIp(ip: string) {
+    // Matches IPv4 only
+    const ipv4Regex =
+      /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
+
+    return ipv4Regex.test(ip);
+  }
+
+  const updateEmployeeField = (name: string, value: any) => {
+    // Update employee field
+    setNewEmployee((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    // Validation logic
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+
+      // Validate IP
+      if (name === "ipAddress") {
+        newErrors.ipAddress = isValidIp(value)
+          ? ""
+          : "Enter a valid IPv4 address";
+      }
+
+      return newErrors;
+    });
   };
 
   const handleTextFieldChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -199,7 +233,7 @@ export default function EmployeeManagementPage() {
     }));
   };
 
-  const handleSelectChange = (e: SelectChangeEvent<string>) => {
+  const handleSelectChange = async (e: SelectChangeEvent<string>) => {
     const { name, value } = e.target;
 
     if (value === "geofence") {
@@ -239,6 +273,18 @@ export default function EmployeeManagementPage() {
       setShowAddRoleInput(true);
       return;
     }
+
+    if (value === "ip") {
+      const ip = await getPublicIp();
+      console.log("ip=======", ip);
+      setPublicIp(ip);
+    }
+
+    // Reset public IP when changed to other validation types
+    if (value !== "ip") {
+      setPublicIp(null);
+    }
+
     setNewEmployee((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -402,16 +448,33 @@ export default function EmployeeManagementPage() {
       }
     }
 
-    if (validationType === "ip") {
-      const publicIp = await getPublicIp();
+    // if (validationType === "ip") {
+    //   const publicIp = await getPublicIp();
 
+    //   if (
+    //     !publicIp ||
+    //     publicIp === "unknown" ||
+    //     publicIp === "undefined" ||
+    //     publicIp === null
+    //   ) {
+    //     toast.error("IP is found.");
+
+    //     return;
+    //   }
+    // }
+
+    if (validationType === "ip") {
+      if (!isValidIp(newEmployee?.ipAddress)) {
+        toast.error("Please enter a valid IP address.");
+        return;
+      }
       if (
-        !publicIp ||
-        publicIp === "unknown" ||
-        publicIp === "undefined" ||
-        publicIp === null
+        !newEmployee?.ipAddress ||
+        newEmployee?.ipAddress === "unknown" ||
+        newEmployee?.ipAddress === "undefined" ||
+        newEmployee?.ipAddress === null
       ) {
-        toast.error("IP is found.");
+        toast.error("IP not found.");
 
         return;
       }
@@ -456,6 +519,10 @@ export default function EmployeeManagementPage() {
           longitude,
           radius: Number(geofenceRadius),
         };
+      }
+
+      if (validationType === "ip") {
+        payload.ipAddress = newEmployee?.ipAddress;
       }
 
       const response = await authService.addEmployee(payload);
@@ -567,6 +634,12 @@ export default function EmployeeManagementPage() {
       errors.geofenceRadius
     )
       return true;
+
+    if (newEmployee.validationType === "ip") {
+      if (!newEmployee.ipAddress || !isValidIp(newEmployee.ipAddress)) {
+        return true;
+      }
+    }
 
     return false;
   };
@@ -829,7 +902,37 @@ export default function EmployeeManagementPage() {
                   ))}
                 </Select>
               </FormControl>
-
+              {newEmployee.validationType === "ip" && (
+                <Typography
+                  variant="body2"
+                  sx={{ mt: 1, color: publicIp ? "green" : "error.main" }}
+                >
+                  {publicIp ? `Your IP is : ${publicIp}` : "Fetching IP..."}
+                </Typography>
+              )}
+              {newEmployee.validationType === "ip" && (
+                <TextField
+                  fullWidth
+                  label="IP Address"
+                  name="ipAddress"
+                  value={newEmployee.ipAddress}
+                  onChange={(e) =>
+                    updateEmployeeField("ipAddress", e.target.value)
+                  }
+                  error={!!errors.ipAddress}
+                  helperText={errors.ipAddress}
+                  required
+                  placeholder="Enter IP address"
+                  sx={{
+                    "& .MuiOutlinedInput-root": { borderRadius: 2 },
+                    "& input:-webkit-autofill": {
+                      WebkitBoxShadow: "0 0 0 1000px white inset !important",
+                      WebkitTextFillColor: "inherit !important",
+                      caretColor: "inherit !important",
+                    },
+                  }}
+                />
+              )}
               {newEmployee.validationType === "geofence" && userLocation && (
                 <Box
                   sx={{
@@ -852,6 +955,7 @@ export default function EmployeeManagementPage() {
                     error={!!errors.geofenceRadius}
                     helperText={errors.geofenceRadius}
                     fullWidth
+                    required
                     sx={{ mb: 2 }}
                     InputProps={{ inputProps: { min: 0 } }}
                   />

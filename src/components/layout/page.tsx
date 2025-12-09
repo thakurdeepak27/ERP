@@ -1,4 +1,15 @@
-import { AppBar, Button, Typography, Box, Toolbar } from "@mui/material";
+import {
+  AppBar,
+  Button,
+  Typography,
+  Box,
+  Toolbar,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  TextField,
+  DialogActions,
+} from "@mui/material";
 import {
   Dashboard as DashboardIcon,
   Logout as LogoutIcon,
@@ -9,10 +20,33 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authService } from "@/services/auth";
+import { toast, ToastContainer } from "react-toastify";
+import getPublicIp from "@/utils/getPublicIp";
 
 export const DashboardLayout = () => {
   const router = useRouter();
   const [hoverReports, setHoverReports] = useState(false);
+  const [showIpDialog, setShowIpDialog] = useState(false);
+  const [userIp, setUserIp] = useState("");
+  const [ipError, setIpError] = useState("");
+  const [ipInput, setIpInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  function isValidIp(ip: string) {
+    // Matches IPv4 only
+    const ipv4Regex =
+      /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
+
+    return ipv4Regex.test(ip);
+  }
+
+  const handleIpChange = (value: string) => {
+    setUserIp(value); // update the input field
+
+    // validate IP
+    setIpError(isValidIp(value) || !value ? "" : "Enter a valid IPv4 address");
+  };
+
   const handleLogout = () => {
     document.cookie = "auth-token=; path=/; max-age=0; SameSite=Strict";
     router.push("/login");
@@ -25,6 +59,15 @@ export const DashboardLayout = () => {
       return;
     }
 
+    if (type === "ip") {
+      const publicIp = await getPublicIp();
+      setIpInput(publicIp || "");
+      setUserIp("");
+      setIpError("");
+      setShowIpDialog(true);
+      return;
+    }
+
     try {
       const response = await authService.updateValidationType({
         validationType: type,
@@ -32,6 +75,31 @@ export const DashboardLayout = () => {
     } catch (error: any) {
       console.error(error);
       alert(error.message || "Failed to update validation type");
+    }
+  };
+  // Function to handle saving IP
+  let toastShown = false;
+
+  const handleSaveIp = async () => {
+    if (!userIp || ipError) return;
+
+    try {
+      setIsLoading(true);
+      const res = await authService.updateValidationType({
+        validationType: "ip",
+        ipAddress: userIp,
+      });
+
+      if (res.data.organizationUpdated && !toastShown) {
+        toastShown = true;
+        toast.success("IP added", { toastId: "ip-added" });
+      }
+      // toastShown = false;
+      setShowIpDialog(false);
+    } catch (error: any) {
+      alert(error.message || "Failed to save IP");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -49,13 +117,6 @@ export const DashboardLayout = () => {
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", flexGrow: 1 }}>
-            {/* <Image 
-                            src="/company-logo.png" 
-                            alt="Logo" 
-                            width={isMobile ? 24 : 28} 
-                            height={isMobile ? 24 : 28} 
-                            style={{ marginRight: isMobile ? 6 : 8 }} 
-                        /> */}
             <Typography
               variant="h6"
               sx={{
@@ -116,6 +177,21 @@ export const DashboardLayout = () => {
                 onClick={() => router.push("/dashboard/attendanceReports")}
               >
                 Attendance Reports
+              </Button>
+              <Button
+                startIcon={<AssessmentIcon />}
+                sx={{
+                  color: "grey.900",
+                  fontWeight: 600,
+                  textTransform: "none",
+                  mx: 1,
+                  fontSize: { sm: 14, md: 15 },
+                  px: { sm: 1.5, md: 2 },
+                  py: { sm: 0.75, md: 1 },
+                }}
+                onClick={() => router.push("/dashboard/adminFaceRegistration")}
+              >
+                Register Admin Face
               </Button>
               <Box
                 sx={{ position: "relative" }}
@@ -203,7 +279,64 @@ export const DashboardLayout = () => {
             <Box sx={{ display: { xs: "none", sm: "block" } }}>Logout</Box>
           </Button>
         </Toolbar>
+        <Dialog
+          open={showIpDialog}
+          onClose={(event, reason) => {
+            if (reason === "backdropClick" || reason === "escapeKeyDown") {
+              return; // Don't close but also DON'T crash
+            }
+            setShowIpDialog(false);
+          }}
+        >
+          <DialogTitle>Set IP Address</DialogTitle>
+
+          <DialogContent sx={{ minWidth: 350 }}>
+            <Typography sx={{ mb: 3, color: ipInput ? "green" : "error.main" }}>
+              Your IP is <b>{ipInput}</b>
+            </Typography>
+
+            <TextField
+              label="Enter IP Address"
+              value={userIp}
+              onChange={(e) => handleIpChange(e.target.value)}
+              error={Boolean(ipError)}
+              helperText={ipError}
+              fullWidth
+              sx={{
+                "& .MuiOutlinedInput-root": { borderRadius: 2 },
+                "& input:-webkit-autofill": {
+                  WebkitBoxShadow: "0 0 0 1000px white inset !important",
+                  WebkitTextFillColor: "inherit !important",
+                  caretColor: "inherit !important",
+                },
+              }}
+            />
+          </DialogContent>
+
+          <DialogActions>
+            <Button disabled={isLoading} onClick={() => setShowIpDialog(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleSaveIp}
+              disabled={!userIp || Boolean(ipError) || isLoading}
+            >
+              {isLoading ? "Saving..." : "Save"}
+            </Button>
+          </DialogActions>
+        </Dialog>
       </AppBar>
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        pauseOnHover
+        draggable
+        theme="colored"
+      />
     </>
   );
 };

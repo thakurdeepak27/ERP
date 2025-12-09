@@ -61,6 +61,8 @@ export default function LoginPage() {
         document.cookie = `auth-token=${response.data.token}; path=/; max-age=3600; SameSite=Strict`;
         localStorage.setItem("auth-token", response?.data?.token);
         sessionStorage.setItem("successMessage", "Login successful!");
+        localStorage.setItem("user-id", response?.data?.userId);
+
         navigate.push("/dashboard");
       } else {
         throw new Error("Login failed: No token received");
