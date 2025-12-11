@@ -41,14 +41,14 @@ export const DashboardLayout = () => {
   }
 
   const handleIpChange = (value: string) => {
-    setUserIp(value); // update the input field
+    setUserIp(value);
 
-    // validate IP
     setIpError(isValidIp(value) || !value ? "" : "Enter a valid IPv4 address");
   };
 
   const handleLogout = () => {
     document.cookie = "auth-token=; path=/; max-age=0; SameSite=Strict";
+    localStorage.removeItem("auth-token");
     router.push("/login");
   };
 
@@ -77,7 +77,7 @@ export const DashboardLayout = () => {
       alert(error.message || "Failed to update validation type");
     }
   };
-  // Function to handle saving IP
+
   let toastShown = false;
 
   const handleSaveIp = async () => {
@@ -94,7 +94,6 @@ export const DashboardLayout = () => {
         toastShown = true;
         toast.success("IP added", { toastId: "ip-added" });
       }
-      // toastShown = false;
       setShowIpDialog(false);
     } catch (error: any) {
       alert(error.message || "Failed to save IP");

@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import { Email, Lock } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { authService } from "@/services/auth";
 import { CustomButton, BaseTextField, PasswordField } from "@/components";
@@ -79,6 +79,13 @@ export default function LoginPage() {
     }
   };
 
+  useEffect(() => {
+    const token = localStorage.getItem("auth-token");
+    console.log("token====", token);
+    if (token) {
+      navigate.push("/dashboard");
+    }
+  }, []);
   const hasErrors = Object.keys(errors).length > 0;
 
   return (
