@@ -17,7 +17,7 @@ import { useEffect, useState } from "react";
 import { authService } from "@/services/auth";
 import { CustomButton, BaseTextField, PasswordField } from "@/components";
 import { LoginFormData, AuthError } from "@/types/common.types";
-import { validateLoginForm, sanitizeInput, encryptPassword } from "@/utils";
+import { sanitizeInput, encryptPassword } from "@/utils";
 
 export default function LoginPage() {
   const theme = useTheme();
@@ -43,14 +43,20 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    const newErrors: AuthError = {};
 
-    const validation = validateLoginForm(formData);
-    if (!validation.isValid) {
-      setErrors(validation.errors);
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required";
+    }
+    if (!formData.password.trim()) {
+      newErrors.password = "Password is required";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       setIsLoading(false);
       return;
     }
-
     try {
       const encryptedPassword = encryptPassword(formData.password);
       const response = await authService.login({
