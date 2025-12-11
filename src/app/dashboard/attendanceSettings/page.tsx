@@ -6,10 +6,12 @@ import { DashboardLayout } from "@/components";
 import MapPicker from "@/components/mapPicker/MapPicker";
 import { authService } from "@/services/auth";
 import { useRouter } from "next/navigation";
+import { validateGeofenceRadius } from "@/utils";
 
 export default function AttendanceSettingsPage() {
   const navigate = useRouter();
   const [radius, setRadius] = useState("");
+  const [errors, setErrors] = useState({ geofenceRadius: "" });
   const [geofencePoint, setGeofencePoint] = useState<{
     lat: number;
     lng: number;
@@ -25,6 +27,18 @@ export default function AttendanceSettingsPage() {
     []
   );
 
+  const handleRadiusChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setRadius(value);
+
+    const error = validateGeofenceRadius("geofenceRadius", value);
+
+    setErrors((prev) => ({
+      ...prev,
+      geofenceRadius: error || "",
+    }));
+  };
+
   const handleValidationTypeUpdate = async () => {
     if (!geofencePoint) {
       alert("Please select a location on the map.");
@@ -33,6 +47,10 @@ export default function AttendanceSettingsPage() {
     const numericRadius = Number(radius);
     if (isNaN(numericRadius) || numericRadius < 1) {
       alert("Radius must be at least 1 meter.");
+      return;
+    }
+    if (errors.geofenceRadius || !radius) {
+      alert(errors.geofenceRadius || "Invalid radius value");
       return;
     }
 
@@ -65,12 +83,23 @@ export default function AttendanceSettingsPage() {
 
         {/* Radius input */}
         <Box sx={{ mb: 2, mt: 1 }}>
-          <TextField
+          {/* <TextField
             label="Geofence Radius (meters)"
             type="number"
             value={radius}
             onChange={(e) => setRadius(e.target.value)}
             helperText="Set radius in meters for geofence"
+            fullWidth
+          /> */}
+          <TextField
+            label="Geofence Radius (meters)"
+            type="number"
+            value={radius}
+            onChange={handleRadiusChange}
+            error={Boolean(errors.geofenceRadius)}
+            helperText={
+              errors.geofenceRadius || "Set radius in meters for geofence"
+            }
             fullWidth
           />
         </Box>

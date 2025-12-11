@@ -34,7 +34,11 @@ import { useTheme } from "@mui/material/styles";
 import ReactWebcam from "react-webcam";
 import { toast, ToastContainer } from "react-toastify";
 
-import { encryptPassword, validateRegistrationField } from "@/utils";
+import {
+  encryptPassword,
+  validateGeofenceRadius,
+  validateRegistrationField,
+} from "@/utils";
 import { CustomTable, CustomButton, DashboardLayout } from "@/components";
 import { Employee, TableColumn } from "@/types/common.types";
 import { authService } from "@/services/auth";
@@ -588,12 +592,14 @@ export default function EmployeeManagementPage() {
     const value = e.target.value;
     setGeofenceRadius(value);
 
-    let errorMessage = "";
+    // let errorMessage = "";
     const num = Number(value);
-    if (!value) errorMessage = "Radius is required";
-    else if (isNaN(num)) errorMessage = "Enter a valid number";
-    else if (num <= 0) errorMessage = "Radius must be greater than 0";
+    // if (!value) errorMessage = "Radius is required";
+    // else if (isNaN(num)) errorMessage = "Enter a valid number";
+    // else if (num <= 0) errorMessage = "Radius must be greater than 0";
+    // else if (num > 12) errorMessage = "Radius must not be more than 12";
 
+    const errorMessage = validateGeofenceRadius("geofenceRadius", value);
     setErrors((prev) => ({ ...prev, geofenceRadius: errorMessage }));
   };
 

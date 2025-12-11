@@ -131,3 +131,24 @@ export const validateRegistrationForm = (
 export const sanitizeInput = (input: string): string => {
   return input.replace(SANITIZE_INPUT_REGEX, "");
 };
+
+export const validateGeofenceRadius = (
+  field: "geofenceRadius",
+  value: string
+): string | null => {
+  switch (field) {
+    case "geofenceRadius":
+      const num = Number(value);
+
+      if (!value) {
+        return "Radius is required";
+      } else if (isNaN(num)) {
+        return "Enter a valid number";
+      } else if (num < 1) {
+        return "Radius must be greater than 0";
+      }
+      break;
+  }
+
+  return null;
+};
