@@ -64,7 +64,9 @@ export default function LoginPage() {
         localStorage.setItem("user-id", response?.data?.userId);
 
         navigate.push("/dashboard");
+        return;
       } else {
+        setIsLoading(false);
         throw new Error("Login failed: No token received");
       }
     } catch (error) {
@@ -74,7 +76,6 @@ export default function LoginPage() {
           : "Login failed. Please try again.";
 
       setErrors({ general: errorMessage });
-    } finally {
       setIsLoading(false);
     }
   };
