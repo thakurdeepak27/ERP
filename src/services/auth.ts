@@ -100,10 +100,10 @@ export const authService = {
   addEmployee: async (data: any) => {
     try {
       const response = await axiosInstance.post("employees", data, {});
-      return response.data;
+      return response.data.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response?.data) {
-        const apiError = error.response.data.detail;
+        const apiError = error.response.data.message;
         const message =
           typeof apiError === "string"
             ? apiError
@@ -119,7 +119,7 @@ export const authService = {
   getEmployees: async () => {
     try {
       const response = await axiosInstance.get("employees");
-      return response.data;
+      return response.data.data;
     } catch (error) {
       if (error instanceof AxiosError && error.response?.data) {
         const apiError = error.response.data;
@@ -145,6 +145,8 @@ export const authService = {
       );
       return response.data;
     } catch (error) {
+      console.error("error", error);
+
       if (error instanceof AxiosError && error.response?.data) {
         const apiError = error.response.data;
         throw new Error(apiError.message || "Failed to upload photo");

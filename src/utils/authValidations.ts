@@ -142,6 +142,8 @@ export const validateGeofenceRadius = (
 
       if (!value) {
         return "Radius is required";
+      } else if (value.startsWith("-") || value.startsWith("+")) {
+        return "Radius cannot start with - or +";
       } else if (isNaN(num)) {
         return "Enter a valid number";
       } else if (num < 1) {

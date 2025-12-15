@@ -7,6 +7,7 @@ import MapPicker from "@/components/mapPicker/MapPicker";
 import { authService } from "@/services/auth";
 import { useRouter } from "next/navigation";
 import { validateGeofenceRadius } from "@/utils";
+import { toast } from "react-toastify";
 
 export default function AttendanceSettingsPage() {
   const navigate = useRouter();
@@ -41,16 +42,16 @@ export default function AttendanceSettingsPage() {
 
   const handleValidationTypeUpdate = async () => {
     if (!geofencePoint) {
-      alert("Please select a location on the map.");
+      toast.error("Please select a location on the map.");
       return;
     }
     const numericRadius = Number(radius);
     if (isNaN(numericRadius) || numericRadius < 1) {
-      alert("Radius must be at least 1 meter.");
+      toast.error("Radius must be at least 1 meter.");
       return;
     }
     if (errors.geofenceRadius || !radius) {
-      alert(errors.geofenceRadius || "Invalid radius value");
+      toast.error(errors.geofenceRadius || "Invalid radius value");
       return;
     }
 
@@ -62,11 +63,11 @@ export default function AttendanceSettingsPage() {
         center: geofencePoint,
       });
 
-      alert("Geofence updated successfully!");
+      toast.success("Geofence updated successfully!");
       navigate.push("/dashboard");
     } catch (error: any) {
       console.error(error);
-      alert(error.message || "Failed to update validation type");
+      toast.error(error?.message || "Failed to update validation type");
     } finally {
       setLoading(false);
     }
@@ -83,19 +84,16 @@ export default function AttendanceSettingsPage() {
 
         {/* Radius input */}
         <Box sx={{ mb: 2, mt: 1 }}>
-          {/* <TextField
-            label="Geofence Radius (meters)"
-            type="number"
-            value={radius}
-            onChange={(e) => setRadius(e.target.value)}
-            helperText="Set radius in meters for geofence"
-            fullWidth
-          /> */}
           <TextField
             label="Geofence Radius (meters)"
             type="number"
             value={radius}
             onChange={handleRadiusChange}
+            onKeyDown={(e) => {
+              if (e.key === "-" || e.key === "+") {
+                e.preventDefault();
+              }
+            }}
             error={Boolean(errors.geofenceRadius)}
             helperText={
               errors.geofenceRadius || "Set radius in meters for geofence"

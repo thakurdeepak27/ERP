@@ -378,7 +378,7 @@ export default function EmployeeManagementPage() {
       }
     } catch (error) {
       console.error("Error adding role:", error);
-      toast.error("Failed to add role. Please try again.");
+      toast.error(error.message);
     }
   };
 
@@ -548,10 +548,9 @@ export default function EmployeeManagementPage() {
         handleCameraDialogClose();
       }
     } catch (error) {
+      console.error("error", error);
       const message =
-        error?.response?.data?.detail ||
-        error?.message ||
-        "Failed to register employee. Please try again.";
+        error?.message || "Failed to register employee. Please try again.";
       toast.error(message);
     } finally {
       setLoading(false);
@@ -591,13 +590,7 @@ export default function EmployeeManagementPage() {
   const handleRadiusChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setGeofenceRadius(value);
-
-    // let errorMessage = "";
     const num = Number(value);
-    // if (!value) errorMessage = "Radius is required";
-    // else if (isNaN(num)) errorMessage = "Enter a valid number";
-    // else if (num <= 0) errorMessage = "Radius must be greater than 0";
-    // else if (num > 12) errorMessage = "Radius must not be more than 12";
 
     const errorMessage = validateGeofenceRadius("geofenceRadius", value);
     setErrors((prev) => ({ ...prev, geofenceRadius: errorMessage }));
@@ -958,6 +951,11 @@ export default function EmployeeManagementPage() {
                     type="number"
                     value={geofenceRadius}
                     onChange={handleRadiusChange}
+                    onKeyDown={(e) => {
+                      if (e.key === "-" || e.key === "+") {
+                        e.preventDefault();
+                      }
+                    }}
                     error={!!errors.geofenceRadius}
                     helperText={errors.geofenceRadius}
                     fullWidth
