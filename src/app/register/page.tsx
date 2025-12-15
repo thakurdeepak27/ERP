@@ -98,6 +98,16 @@ export default function RegisterPage() {
         } else {
           throw new Error("Registration failed: No token received");
         }
+        // let token='123456789'
+        // if(token='123456789'){
+        //   document.cookie = `auth-token=${token}; path=/; max-age=3600; SameSite=Strict`;
+        //   localStorage.setItem("auth-token", token);
+        //   sessionStorage.setItem("successMessage", "Registration successful!");
+        //   navigate.push("/dashboard");
+        //   return;
+        // }else {
+        //   throw new Error("Registration failed: No token received");
+        // }
       } catch (error) {
         const errorMessage =
           error instanceof Error

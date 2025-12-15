@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   Container,
@@ -12,21 +12,64 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { features } from "@/constants";
 import { useRouter } from "next/navigation";
-import { DashboardLayout } from "@/components";
+import { CameraCaptureModal, DashboardLayout } from "@/components";
+import { authService } from "@/services/auth";
+
+function base64ToFile(base64: string, filename: string): File {
+  const arr = base64.split(",");
+  const mime = arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while (n--) {
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  return new File([u8arr], filename, { type: mime });
+}
 
 export default function DashboardPage() {
   const router = useRouter();
   const theme = useTheme();
+  const [showCameraModal, setShowCameraModal] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const msg = sessionStorage.getItem("successMessage");
     if (msg) {
       toast.success(msg);
+      const id = localStorage.getItem("user-id");
+      setUserId(id);
+      setShowCameraModal(true);
       setTimeout(() => {
         sessionStorage.removeItem("successMessage");
       }, 100);
     }
   }, []);
+
+  const handleCameraClose = () => {
+    setShowCameraModal(false);
+  };
+
+  const handleUploadSuccess = (image: string) => {
+    toast.success("Photo captured successfully!");
+    setShowCameraModal(false);
+  };
+
+  const handleUploadPhoto = async (imageBase64: string) => {
+    setLoading(true);
+    try {
+      const userId = localStorage.getItem("user-id");
+      const imageFile = base64ToFile(imageBase64, "employee-photo.jpg");
+      await authService.uploadPhoto(imageFile, userId);
+      toast.success("Photo uploaded successfully!");
+      setShowCameraModal(false);
+    } catch (error) {
+      toast.error("Failed to upload photo.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <>
@@ -163,6 +206,15 @@ export default function DashboardPage() {
           </Grid>
         </Container>
       </Box>
+      {userId && (
+        <CameraCaptureModal
+          open={showCameraModal}
+          onClose={handleCameraClose}
+          // onUploadSuccess={handleUploadSuccess}
+          onUploadSuccess={handleUploadPhoto}
+          userId={userId}
+        />
+      )}
     </>
   );
 }

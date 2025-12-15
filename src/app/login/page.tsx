@@ -76,6 +76,8 @@ export default function LoginPage() {
         throw new Error("Login failed: No token received");
       }
     } catch (error) {
+      console.log("dfsdf", error);
+
       const errorMessage =
         error instanceof Error
           ? error.message

@@ -21,9 +21,11 @@ export const authService = {
       );
       return response.data;
     } catch (error) {
-      if (error instanceof AxiosError && error.response?.data) {
-        const apiError = error.response.data || error.response.data.error;
-        throw new Error(apiError.error || "Failed to login");
+      console.log("dfsdf errrrr", error.response.data?.message);
+
+      if (error instanceof AxiosError && error.response?.data?.message) {
+        const apiError = error.response.data?.message;
+        throw new Error(apiError);
       }
       throw new Error("Failed to login");
     }
